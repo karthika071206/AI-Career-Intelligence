@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Notifications | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('notif.static', filename='notif.css') }}">
+<div class="app-layout">
+  {% include "notif_sidebar.html" %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">NEW · JOB ALERTS</div><h1>Notifications</h1>
+      <p>When a job opens up for one of your recommended careers, it shows up here. Press <b>Apply now</b> to go straight to its application page.</p></div>
+      <form method="POST" action="{{ url_for('notif.check') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-primary" type="submit">Check for new jobs now</button></form></header>
+
+    <section class="content-panel">
+      <h3>Careers we are watching for you</h3>
+      {% if not watched %}
+        <div class="empty-state"><h3>No recommendations yet</h3><p>Add your skills in <a href="{{ url_for('profile') }}">My profile</a> or upload a resume, then open <a href="{{ url_for('m2.recommendations') }}">Top-K Career Recommendations</a>. Your top careers will be watched automatically.</p></div>
+      {% else %}
+        <p class="muted">These are your top recommended careers. Browse all current openings on a job board:</p>
+        <div class="notif-watch">{% for w in watched %}
+          <div class="notif-career"><b>{{ loop.index }}. {{ w.career }}</b><span>{% for name, link in w.links %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ name }} ↗</a>{% endfor %}</span></div>{% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="content-panel" style="margin-top:20px">
+      <div class="notif-head"><h3>Your alerts {% if unread %}<span class="m3-badge ai">{{ unread }} new</span>{% endif %}</h3>
+        <div class="notif-actions">
+          <a class="notif-tab {{ 'on' if show == 'all' }}" href="{{ url_for('notif.center') }}">All</a>
+          <a class="notif-tab {{ 'on' if show == 'unread' }}" href="{{ url_for('notif.center', show='unread') }}">Unread</a>
+          {% if unread %}<form method="POST" action="{{ url_for('notif.read_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Mark all as read</button></form>{% endif %}
+        </div></div>
+      {% if not items %}
+        <div class="empty-state"><h3>{{ 'No unread alerts' if show == 'unread' else 'No job alerts yet' }}</h3>
+          <p>CareerCast checks for new openings every {{ interval }} minutes while the app is running. You can also press <b>Check for new jobs now</b>.</p></div>
+      {% else %}{% for i in items %}
+        <article class="notif-item {{ '' if i.read_at else 'unread' }}">
+          <div class="notif-main">
+            <h4>{{ i.title }}</h4>
+            <p class="muted">{% if i.company %}{{ i.company }}{% endif %}{% if i.company and i.location %} · {% endif %}{{ i.location }}</p>
+            <p><span class="m3-badge soft">Matches your recommendation: {{ i.career }}</span><span class="m3-badge {{ 'warn' if i.source == 'Demo' else '' }}">{{ i.source }}</span>
+              <small class="muted">Alert {{ i.created_at[:16] }} UTC</small></p>
+          </div>
+          <div class="notif-buttons">
+            <a class="btn btn-primary" href="{{ url_for('notif.go', item_id=i.id) }}" target="_blank" rel="noopener noreferrer">Apply now ↗</a>
+            <form method="POST" action="{{ url_for('notif.dismiss', item_id=i.id, show=show) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Dismiss</button></form>
+          </div>
+        </article>{% endfor %}{% endif %}
+    </section>
+
+    <section class="m2-two" style="margin-top:20px">
+      <form class="content-panel" method="POST" action="{{ url_for('notif.settings') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <h3>Alert settings</h3>
+        <label class="notif-check"><input type="checkbox" name="enabled" value="1" {% if settings.enabled %}checked{% endif %}> Send me job alerts</label>
+        <label class="notif-check"><input type="checkbox" name="any_location" value="1" {% if settings.any_location %}checked{% endif %}> Include jobs from any location (default: remote jobs and jobs in {{ city }})</label>
+        <button class="btn btn-primary" type="submit" style="margin-top:12px">Save settings</button>
+        <p class="muted small-note">Last check: {{ settings.last_checked or 'not yet' }}{% if settings.last_status %} · {{ settings.last_status }}{% endif %}</p>
+      </form>
+      <div class="content-panel"><h3>Where jobs come from</h3>
+        <p class="muted">Sources: {{ sources|join(', ') }}{% if 'adzuna' in sources and not adzuna %} (Adzuna needs <code>ADZUNA_APP_ID</code> and <code>ADZUNA_APP_KEY</code> in <code>.env</code>){% endif %}. Remote jobs courtesy of <a href="https://remoteok.com" target="_blank" rel="noopener noreferrer">Remote OK</a>.</p>
+        <p class="muted">No internet, or want to see how it looks? Add a simulated alert:</p>
+        <form method="POST" action="{{ url_for('notif.demo') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Add a demo alert</button></form>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}

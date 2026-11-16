@@ -1,0 +1,31 @@
+name: CareerCast CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-milestone3.txt
+          python -m spacy download en_core_web_sm || true
+      - name: Unit and API tests
+        run: python -m pytest tests -q
+      - name: Retrain models (needs data/jobs.csv)
+        env:
+          CAREERCAST_SKIP_TRAIN: "0"
+        run: python -m milestone2.train
+      - name: Accuracy gate (macro F1 >= 78% and no regression)
+        run: python ci/accuracy_gate.py
+      - name: Register models in MLflow
+        run: python -m milestone3.registry --no-mlflow

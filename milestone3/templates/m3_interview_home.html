@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Interview Practice | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m3.static', filename='m3.css') }}">
+<div class="app-layout">
+  {% with active='interview' %}{% include "m3_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">MILESTONE 3 · AI INTERVIEW PRACTICE</div><h1>Interview Practice</h1>
+      <p>Pick a job role and an interview type. CareerCast prepares 25 to 35 questions, you answer them, and your answers are evaluated and scored.</p></div>
+      <a class="btn btn-outline" href="{{ url_for('m3.interview_history') }}">My performance →</a></header>
+
+    <div class="m3-steps"><div><b>1</b> Job role</div><div><b>2</b> Interview type</div><div><b>3</b> Practice &amp; answer</div><div><b>4</b> AI evaluation</div><div><b>5</b> Performance</div></div>
+
+    <form class="content-panel m3-setup" method="POST" action="{{ url_for('m3.interview_start') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="role">1. Job role</label>
+        <select name="role" id="role">{% for r in roles %}<option value="{{ r }}" {% if r == default_role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+
+      <div class="field"><label>2. Interview type</label>
+        <div class="m3-types">{% for t in types %}
+          <label class="m3-type"><input type="radio" name="interview_type" value="{{ t }}" {% if t == default_type %}checked{% endif %}><span><b>{{ t }}</b><small>{{ type_info[t] }}</small></span></label>{% endfor %}
+        </div></div>
+
+      <div class="field"><label for="count">3. Number of questions: <b id="count-label">{{ default_count }}</b></label>
+        <input type="range" name="count" id="count" min="{{ qmin }}" max="{{ qmax }}" value="{{ default_count }}">
+        <small>Between {{ qmin }} and {{ qmax }} questions.</small></div>
+
+      <div class="m3-engine">
+        {% if ai_mode %}<span class="m3-badge ai">AI mode on</span> Technical and HR questions are written, and free-text answers are scored, by the Claude API. Aptitude and coding are checked exactly.
+        {% else %}<span class="m3-badge">Offline engine</span> Questions come from the built-in role-aware bank and answers are scored with built-in NLP. Set <code>ANTHROPIC_API_KEY</code> to switch on the Claude API for generation and evaluation.{% endif %}
+        {% if not run_code %}<br><span class="m3-badge warn">Code execution off</span> Coding answers will get a structure check only.{% endif %}
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Start interview →</button></div>
+    </form>
+
+    {% if history %}
+    <section class="content-panel" style="margin-top:20px"><h3>Recent interviews</h3>
+      <div class="m2-table-wrap"><table class="m2-table"><thead><tr><th>Date</th><th>Role</th><th>Type</th><th>Questions</th><th>Result</th><th></th></tr></thead><tbody>
+      {% for h in history %}<tr><td>{{ h.created_at[:16] }}</td><td>{{ h.role }}</td><td>{{ h.interview_type }}</td><td>{{ h.question_count }}</td>
+        <td>{% if h.status == 'submitted' %}<b>{{ h.percent }}%</b> · {{ h.grade }}{% else %}<span class="muted">in progress</span>{% endif %}</td>
+        <td><a href="{{ url_for('m3.interview_results' if h.status == 'submitted' else 'm3.interview_practice', session_id=h.id) }}">{{ 'View results' if h.status == 'submitted' else 'Continue' }} →</a></td></tr>{% endfor %}
+      </tbody></table></div></section>{% endif %}
+    <footer class="footer">CareerCast <span>·</span> Practice with intention</footer>
+  </main>
+</div>
+<script>
+  const slider = document.getElementById('count'), label = document.getElementById('count-label');
+  slider.addEventListener('input', () => { label.textContent = slider.value; });
+</script>
+{% endblock %}

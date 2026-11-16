@@ -1,0 +1,31 @@
+skills,target_career
+"Python, Pandas, NumPy, Statistics, Machine Learning, Scikit-learn",Data Scientist
+"Python, SQL, Excel, Power BI, Data Visualization",Data Analyst
+"SQL, Tableau, Excel, Statistics, Communication",Data Analyst
+"Python, Machine Learning, Deep Learning, PyTorch, TensorFlow",AI / ML Engineer
+"Python, Deep Learning, TensorFlow, Docker, MLflow, Git",AI / ML Engineer
+"Python, Linear Algebra, PyTorch, Deep Learning, Natural Language Processing",AI Researcher
+"HTML, CSS, JavaScript, React, TypeScript",Frontend Developer
+"HTML, CSS, JavaScript, Responsive Design, Git",Frontend Developer
+"JavaScript, React, Node.js, SQL, REST API, Docker",Full Stack Developer
+"HTML, CSS, JavaScript, Node.js, SQL, Git",Full Stack Developer
+"Python, Flask, Django, SQL, REST API, Docker",Backend Developer
+"Java, SQL, REST API, Git, Testing, Docker",Backend Developer
+"Java, C++, Data Structures and Algorithms, Git, Problem Solving",Software Developer
+"Python, Java, Data Structures and Algorithms, Testing, SQL",Software Developer
+"Linux, Docker, Kubernetes, CI/CD, Terraform, AWS",DevOps Engineer
+"Linux, Git, Docker, CI/CD, Python, Networking",DevOps Engineer
+"AWS, Azure, Terraform, Networking, Linux, Kubernetes",Cloud Engineer
+"AWS, Docker, Networking, Security, Python, Azure",Cloud Engineer
+"Networking, Linux, Security, Penetration Testing, SIEM, Python",Cybersecurity Analyst
+"Security, Networking, SIEM, Communication, Linux",Cybersecurity Analyst
+"Python, SQL, Apache Spark, Airflow, ETL, AWS",Data Engineer
+"SQL, Python, ETL, Data Modeling, Apache Spark, Docker",Data Engineer
+"Communication, Leadership, Project Management, User Research, Data Analysis",Product Manager
+"Leadership, Teamwork, Communication, SQL, Problem Solving, Project Management",Product Manager
+"Selenium, Python, Testing, CI/CD, REST API, Git",QA Automation Engineer
+"Java, Selenium, Testing, SQL, Git, Problem Solving",QA Automation Engineer
+"Kotlin, Android, Java, REST API, Git",Mobile Developer
+"Flutter, Android, Kotlin, REST API, Problem Solving",Mobile Developer
+"Python, SQL, Statistics, Machine Learning, Data Visualization, Pandas",Data Scientist
+"Python, Statistics, Scikit-learn, NumPy, Pandas, SQL",Data Scientist

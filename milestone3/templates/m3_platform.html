@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}API &amp; Model Registry | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m3.static', filename='m3.css') }}">
+<div class="app-layout">
+  {% with active='platform' %}{% include "m3_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">MILESTONE 3 · API, MLFLOW &amp; CI</div><h1>API &amp; Model Registry</h1><p>FastAPI service, MLflow model registry and the CI accuracy gate.</p></div></header>
+
+    <section class="content-panel"><h3>CI accuracy gate</h3>
+      <div class="m2-banner {{ 'info' if gate.passed else 'warn' }}">{{ gate.message }}{% if gate.best_model %} · best model: <b>{{ gate.best_model }}</b>{% endif %}</div>
+      <ul class="m2-targets">{% for c in gate.checks %}<li class="{{ 'ok' if c.ok else 'no' }}">{{ c.name }} <b>{{ c.detail }}</b></li>{% endfor %}</ul>
+      <p class="muted small-note">GitHub Actions runs <code>python ci/accuracy_gate.py</code> on every pull request (see <code>.github/workflows/ci.yml</code>) and blocks the merge when macro F1 is below {{ (min_f1*100)|int }}% or drops against the baseline.</p></section>
+
+    <section class="content-panel" style="margin-top:20px"><h3>MLflow model registry · {{ registry.model_name if registry else 'CareerCast_Recommender' }}</h3>
+      {% if not registry %}<div class="empty-state"><h3>No models registered yet</h3><p>Run <code>python -m milestone3.registry</code> (this also happens automatically when you start <code>run_milestone3.py</code>).</p></div>
+      {% else %}
+        {% if registry.mlflow and registry.mlflow.error %}<div class="m2-banner warn">MLflow: {{ registry.mlflow.error }}. The JSON registry below is still complete.</div>
+        {% elif registry.mlflow and registry.mlflow.enabled %}<div class="m2-banner info">Logged to MLflow at <code>{{ registry.mlflow.tracking_uri }}</code>. Browse runs with <code>mlflow ui --backend-store-uri {{ registry.mlflow.tracking_uri }}</code>.</div>{% endif %}
+        <div class="m2-table-wrap"><table class="m2-table"><thead><tr><th>Version</th><th>Model</th><th>Trained</th><th>Status</th><th>Macro F1</th><th>Top-5</th><th>Accuracy</th></tr></thead><tbody>
+        {% for v in registry.versions|reverse %}<tr><td>v{{ v.version }}</td><td>{{ v.display_name }}</td><td>{{ v.trained_at }}</td><td><span class="m3-badge {{ 'ai' if v.status == 'Production' else 'soft' }}">{{ v.status }}</span></td><td><b>{{ '%.4f'|format(v.macro_f1) }}</b></td><td>{{ '%.3f'|format(v.top5_recall) }}</td><td>{{ '%.3f'|format(v.accuracy) }}</td></tr>{% endfor %}</tbody></table></div>
+        {% if registry.versions and registry.versions[-1].synthetic %}<p class="muted small-note">Trained on synthetic practice data, so these figures show the pipeline works, not real-world accuracy.</p>{% endif %}
+      {% endif %}</section>
+
+    <section class="m2-two" style="margin-top:20px">
+      <div class="content-panel"><h3>REST API (FastAPI)</h3>
+        <p class="muted">Start it with <code>python run_milestone3.py --all</code> or <code>uvicorn milestone3.api:app --port 8000</code>. Swagger UI: <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">http://127.0.0.1:8000/docs</a></p>
+        <div class="m2-table-wrap"><table class="m2-table"><tbody>{% for m, path, name, desc in endpoints %}<tr><td><span class="m3-badge {{ 'ai' if m == 'POST' else 'soft' }}">{{ m }}</span></td><td><code>{{ path }}</code></td><td>{{ name }}</td></tr>{% endfor %}</tbody></table></div></div>
+      <div class="content-panel"><h3>Latency target</h3>
+        {% if benchmark %}<p>p95 latency <b>{{ benchmark.p95_ms }} ms</b> against a {{ p95 }} ms target: <b>{{ 'met' if benchmark.meets_target else 'not met' }}</b>.</p><p class="muted">{{ benchmark.requests }} requests, {{ benchmark.concurrency }} concurrent clients, {{ benchmark.measured_at }}. Median {{ benchmark.p50_ms }} ms, max {{ benchmark.max_ms }} ms.</p>
+        {% else %}<p class="muted">No benchmark yet. With the API running, execute <code>python -m milestone3.benchmark</code> to measure p95 latency under concurrent load.</p>{% endif %}
+        <h3>Streamlit review UI</h3><p class="muted">Career probability charts, skill gap report and PDF/CSV export: <code>streamlit run milestone3/streamlit_app.py</code> (or <code>--all</code>), then open <a href="http://127.0.0.1:8501" target="_blank" rel="noopener">http://127.0.0.1:8501</a>.</p>
+        <p class="muted">AI mode for interview practice: {{ 'ON (Claude API)' if ai_mode else 'off (offline engine). Set ANTHROPIC_API_KEY to enable.' }}</p></div>
+    </section>
+  </main>
+</div>
+{% endblock %}

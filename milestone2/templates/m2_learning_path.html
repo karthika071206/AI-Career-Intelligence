@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Learning Path | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m2.static', filename='m2.css') }}">
+<div class="app-layout">
+  {% with active='path' %}{% include "m2_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">MILESTONE 2 · LEARNING PATH</div><h1>Learning Path: {{ career }}</h1><p>{{ summary }}</p></div>
+      <a class="btn btn-outline" href="{{ url_for('m2.export_learning_path', career=career) }}">Export CSV ↓</a></header>
+
+    <section class="content-panel">
+      <form method="GET" class="career-select-form"><div class="field"><label for="career">Target career</label>
+        <select name="career" id="career" onchange="this.form.submit()">{% for c in careers %}<option value="{{ c }}" {% if c==career %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div></form>
+      {% with next_url=url_for('m2.learning_path', career=career) %}{% include "m2_prefs_form.html" %}{% endwith %}
+    </section>
+
+    <section class="m2-summary">
+      <div class="m2-stat"><small>YOUR LEVEL</small><b>{{ level_name }}</b><span class="muted">Level {{ progress.level }} of 3</span></div>
+      <div class="m2-stat"><small>PATH PROGRESS</small><b>{{ progress.percent }}%</b><div class="progress"><span style="width: {{ progress.percent }}%"></span></div><span class="muted">{{ progress.done }} of {{ progress.total }} steps done</span></div>
+      <div class="m2-stat"><small>DEMAND IN {{ market.city|upper }}</small><b>{{ market.demand }}/100</b><span class="muted">hiring-demand index</span></div>
+      <div class="m2-stat"><small>INDICATIVE SALARY NOW</small><b>₹{{ market.salary_lpa }} LPA</b><span class="muted">starting estimate ₹{{ base_market.salary_lpa }} LPA</span></div>
+    </section>
+
+    <section class="content-panel m2-salary">
+      <h3>Salary outlook as you level up <span class="muted">(indicative, {{ prefs.city }}, {{ prefs.experience_years }} yrs experience)</span></h3>
+      <div class="m2-steps">{% for p in projections %}<div class="m2-step {% if p.reached %}done{% endif %}"><small>{{ p.name }}</small><b>₹{{ p.salary }} LPA</b></div>{% endfor %}</div>
+      {% if prefs.expected_salary_lpa %}
+        <p class="muted">Your target: <b>₹{{ prefs.expected_salary_lpa }} LPA</b>.
+        {% if reach %}Reaching the <b>{{ reach }}</b> level of this path is projected to get you there.{% else %}This is above the projected range for this path; consider a longer experience horizon or a higher-paying career.{% endif %}</p>
+      {% else %}<p class="muted">Add an expected salary above to see which level reaches it.</p>{% endif %}
+    </section>
+
+    {% if course_skills %}<p class="muted">Skills earned from completed courses so far: {% for s in course_skills %}<span class="chip-success m2-chip">{{ s }}</span>{% endfor %}</p>{% endif %}
+
+    {% for stage in stages %}
+    <section class="m2-stage">
+      <h2>Stage {{ stage.level }} · {{ stage.name }}</h2>
+      <div class="m2-courses">
+      {% for c in stage.courses %}
+        <article class="m2-course status-{{ c.status }}">
+          <div class="m2-course-top"><span class="m2-badge b-{{ c.status }}">{% if c.status=='completed' %}✓ Completed{% elif c.status=='next' %}Up next{% elif c.status=='in_progress' %}In progress{% elif c.status=='locked' %}🔒 Locked{% else %}Available{% endif %}</span>
+            <span class="muted">{{ c.hours }} h · {{ c.cost }}{% if c.region == 'India' %} · India{% endif %}</span></div>
+          <h3>{{ c.title }}</h3><p class="muted">{{ c.provider }}</p>
+          <a class="m2-url" href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.url|replace("https://","")|truncate(48) }}</a>
+          <div class="skill-chips">{% for s in c.skills %}<span>{{ s }}</span>{% endfor %}</div>
+          <div class="m2-actions">
+            {% if c.status == 'completed' %}
+              <a class="btn btn-outline" href="{{ c.url }}" target="_blank" rel="noopener noreferrer">Open again ↗</a>
+              <form method="POST" action="{{ url_for('m2.learning_complete') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="course_id" value="{{ c.id }}"><input type="hidden" name="career" value="{{ career }}"><input type="hidden" name="action" value="undo"><button class="btn btn-outline" type="submit">Undo</button></form>
+            {% elif c.status == 'locked' %}
+              <span class="muted">Finish the earlier stage to unlock.</span>
+            {% else %}
+              <a class="btn btn-primary m2-open" href="{{ c.url }}" target="_blank" rel="noopener noreferrer" data-course="{{ c.id }}" data-career="{{ career }}">Open course ↗</a>
+              <form method="POST" action="{{ url_for('m2.learning_complete') }}" class="m2-complete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="course_id" value="{{ c.id }}"><input type="hidden" name="career" value="{{ career }}"><input type="url" name="proof_url" placeholder="Certificate link (optional)" maxlength="300"><button class="btn btn-outline" type="submit">Mark completed ✓</button></form>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+    <div class="privacy-callout"><span>ⓘ</span><p>Course links open the provider's official page or a search for the topic. Completion is self-reported: CareerCast does not verify certificates. Completing a course adds its skills to your profile for ranking, unlocks the next step, raises your level when a stage is finished, and updates your salary outlook. Salary figures are indicative estimates.</p></div>
+    <footer class="footer">CareerCast <span>·</span> Milestone 2</footer>
+  </main>
+</div>
+<form id="m2-start-form" hidden><input type="hidden" name="csrf_token" value="{{ csrf_token }}"></form>
+<script>
+document.querySelectorAll('.m2-open').forEach(function(a){
+  a.addEventListener('click', function(){
+    var body = new FormData(document.getElementById('m2-start-form'));
+    body.append('course_id', a.dataset.course); body.append('career', a.dataset.career); body.append('ajax', '1');
+    fetch('{{ url_for("m2.learning_start") }}', {method:'POST', body: body, keepalive: true}).then(function(){ setTimeout(function(){ location.reload(); }, 600); }).catch(function(){});
+  });
+});
+</script>
+{% endblock %}

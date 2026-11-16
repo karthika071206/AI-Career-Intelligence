@@ -1,0 +1,4 @@
+# Milestone 2 extras. Installs Milestone 1's requirements plus real XGBoost.
+-r requirements.txt
+xgboost>=2.0
+numpy>=1.26

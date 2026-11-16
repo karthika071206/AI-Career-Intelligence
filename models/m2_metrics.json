@@ -1,0 +1,120 @@
+{
+  "trained_at": "2026-10-31 16:25:05",
+  "data_source": "jobs.csv",
+  "synthetic": false,
+  "rows": 915,
+  "train_rows": 732,
+  "test_rows": 183,
+  "careers": 15,
+  "embedding_backend": "lsa",
+  "sbert_installed": false,
+  "xgboost_installed": false,
+  "cv_folds": 3,
+  "models": [
+    {
+      "name": "logistic_regression",
+      "display_name": "Logistic Regression (baseline)",
+      "cv_macro_f1": 0.8203,
+      "best_params": {
+        "C": 5.0
+      },
+      "accuracy": 0.8087,
+      "macro_precision": 0.8192,
+      "macro_recall": 0.8372,
+      "macro_f1": 0.8243,
+      "top1": 0.8087,
+      "top3_recall": 0.9891,
+      "top5_recall": 1.0
+    },
+    {
+      "name": "random_forest",
+      "display_name": "Random Forest",
+      "cv_macro_f1": 0.7823,
+      "best_params": {
+        "max_depth": null,
+        "n_estimators": 100
+      },
+      "accuracy": 0.8251,
+      "macro_precision": 0.7851,
+      "macro_recall": 0.814,
+      "macro_f1": 0.7932,
+      "top1": 0.8197,
+      "top3_recall": 0.9672,
+      "top5_recall": 1.0
+    },
+    {
+      "name": "xgboost",
+      "display_name": "Gradient Boosting (XGBoost fallback)",
+      "cv_macro_f1": 0.7826,
+      "best_params": {
+        "learning_rate": 0.1,
+        "max_depth": 4,
+        "max_iter": 80
+      },
+      "accuracy": 0.8251,
+      "macro_precision": 0.8359,
+      "macro_recall": 0.8254,
+      "macro_f1": 0.8266,
+      "top1": 0.8251,
+      "top3_recall": 0.9727,
+      "top5_recall": 0.9945
+    }
+  ],
+  "synonym_alignment": {
+    "backend": "lsa",
+    "pairs": 16,
+    "mean_cosine": 1.0,
+    "share_at_or_above_threshold": 1.0,
+    "threshold": 0.85,
+    "canonical_normalisation": true,
+    "unseen_pairs": 8,
+    "unseen_mean_cosine": 0.362
+  },
+  "benchmarks": {
+    "curated_transitions": {
+      "file": "career_transitions_sample.csv",
+      "rows": 30,
+      "top1_accuracy": 0.567,
+      "top5_recall": 0.867
+    },
+    "external_benchmark": null
+  },
+  "ensemble": {
+    "display_name": "Ensemble (Logistic Regression + Random Forest + Gradient Boosting (XGBoost fallback))",
+    "members": [
+      "logistic_regression",
+      "random_forest",
+      "xgboost"
+    ],
+    "test_split": {
+      "accuracy": 0.8251,
+      "macro_precision": 0.8231,
+      "macro_recall": 0.8329,
+      "macro_f1": 0.8257,
+      "top1": 0.8251,
+      "top3_recall": 0.9891,
+      "top5_recall": 1.0
+    },
+    "cross_validated": {
+      "accuracy": 0.835,
+      "macro_precision": 0.8353,
+      "macro_recall": 0.8261,
+      "macro_f1": 0.8284,
+      "top1": 0.835,
+      "top3_recall": 0.9923,
+      "top5_recall": 0.9989,
+      "folds": 5
+    }
+  },
+  "targets": {
+    "xgboost_macro_f1": 0.8,
+    "top5_recall": 0.9,
+    "synonym_alignment": 0.85
+  },
+  "targets_met": {
+    "xgboost_macro_f1": true,
+    "top5_recall": true,
+    "synonym_alignment": true
+  },
+  "seconds": 45.6
+}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Review and submit | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m3.static', filename='m3.css') }}">
+<div class="app-layout">
+  {% with active='interview' %}{% include "m3_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">ANSWER SUBMISSION</div><h1>Review and submit</h1><p>{{ data.interview_type }} interview for {{ data.role }} · {{ rows|length }} questions</p></div></header>
+    <section class="content-panel">
+      {% if unanswered %}<div class="m2-banner warn">You have <b>{{ unanswered }}</b> unanswered question(s). Unanswered questions score 0. You can go back and answer them first.</div>
+      {% else %}<div class="m2-banner info">All questions are answered. Submit to get your AI evaluation and performance report.</div>{% endif %}
+      <div class="m3-grid wide">{% for r in rows %}<a class="m3-cell {{ 'done' if r.answered else '' }}" href="{{ url_for('m3.interview_practice', session_id=data.id, q=r.number) }}" title="{{ r.topic }}">{{ r.number }}</a>{% endfor %}</div>
+      <p class="muted small-note">Green = answered. Click a number to go back to that question.</p>
+      <form method="POST" action="{{ url_for('m3.interview_submit', session_id=data.id) }}" class="m2-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <a class="btn btn-outline" href="{{ url_for('m3.interview_practice', session_id=data.id, q=1) }}">← Back to questions</a>
+        <button class="btn btn-primary" type="submit">Submit answers for evaluation →</button>
+      </form>
+    </section>
+  </main>
+</div>
+{% endblock %}

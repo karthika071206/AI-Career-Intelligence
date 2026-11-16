@@ -1,0 +1,15 @@
+<aside class="sidebar">
+  <a class="brand side-brand" href="{{ url_for('dashboard') }}">Career<span>Cast</span></a>
+  <div class="side-caption">CAREER INTELLIGENCE</div>
+  <nav class="side-nav">
+    <a class="nav-link" href="{{ url_for('dashboard') }}"><span>⌂</span> Overview</a>
+    <a class="nav-link" href="{{ url_for('profile') }}"><span>◉</span> My profile</a>
+    <a class="nav-link" href="{{ url_for('resume_analyzer') }}"><span>▤</span> Resume analyzer</a>
+    <a class="nav-link" href="{{ url_for('career_recommendations') }}"><span>↗</span> Career recommendations</a>
+    <a class="nav-link" href="{{ url_for('skill_gap') }}"><span>⌁</span> Skill gap analysis</a>
+    <a class="nav-link m2-nav {% if active=='rec' %}active{% endif %}" href="{{ url_for('m2.recommendations') }}"><span>★</span> Top-K Career Recommendations</a>
+    <a class="nav-link m2-nav {% if active=='path' %}active{% endif %}" href="{{ url_for('m2.learning_path') }}"><span>⇪</span> Learning Path</a>
+    <a class="nav-link m2-nav {% if active=='dash' %}active{% endif %}" href="{{ url_for('m2.dashboard') }}"><span>▥</span> Model Dashboard</a>
+  </nav>
+  <div class="sidebar-bottom"><form action="{{ url_for('logout') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-link logout-link" type="submit"><span>↪</span> Sign out</button></form></div>
+</aside>

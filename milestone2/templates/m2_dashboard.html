@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Model Dashboard | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m2.static', filename='m2.css') }}">
+<div class="app-layout">
+  {% with active='dash' %}{% include "m2_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">MILESTONE 2 · ADVANCED ML</div><h1>Model Dashboard</h1><p>Random Forest and XGBoost with cross-validated tuning, skill embeddings and Top-K ranking.</p></div>
+      <a class="btn btn-outline" href="{{ url_for('m2.recommendations') }}">Top-K Career Recommendations →</a></header>
+
+    {% if metrics and not ensemble_loaded %}<div class="m2-banner warn">⚠ models/m2_ensemble.joblib could not be loaded (often a scikit-learn version difference). Run <code>python -m milestone2.train</code> to rebuild it.</div>{% endif %}
+    {% if not metrics %}
+      <div class="empty-state"><h3>No evaluation results yet</h3><p>Run <code>python -m milestone2.train</code> in the project folder, then reload this page.</p></div>
+    {% else %}
+      {% if metrics.synthetic %}<div class="m2-banner warn">⚠ These metrics come from <b>synthetic bootstrap data</b> sampled from the career taxonomy, because <code>data/jobs.csv</code> was not found. They show that the pipeline works, <b>not</b> real-world accuracy. Add your dataset and re-run <code>python -m milestone2.train</code>.</div>{% endif %}
+      {% if not metrics.xgboost_installed %}<div class="m2-banner info">ℹ The <code>xgboost</code> package was not installed when training ran, so scikit-learn Gradient Boosting stood in for XGBoost. Run <code>pip install -r requirements-milestone2.txt</code> and retrain to use real XGBoost.</div>{% endif %}
+      {% if metrics.embedding_backend == 'lsa' %}<div class="m2-banner info">ℹ Skill embeddings used the offline LSA fallback. Install Sentence-BERT (<code>pip install -r requirements-sbert.txt</code>) and retrain for SBERT embeddings.</div>{% endif %}
+
+      <section class="content-panel">
+        <h3>Model comparison · macro F1 <span class="muted">(held-out test split, {{ metrics.test_rows }} rows, {{ metrics.careers }} careers)</span></h3>
+        <div class="m2-bars">
+          {% for m in metrics.models %}
+          <div class="m2-bar-row"><span class="m2-bar-label">{{ m.display_name }}</span>
+            <div class="m2-bar-track"><div class="m2-bar-fill {% if m.name=='xgboost' %}hl{% endif %}" style="width: {{ (m.macro_f1*100)|round(1) }}%"></div><div class="m2-threshold" style="left: {{ (targets.xgboost_macro_f1*100) }}%"></div></div>
+            <b>{{ '%.2f'|format(m.macro_f1) }}</b></div>
+          {% endfor %}
+          {% if metrics.ensemble %}<div class="m2-bar-row"><span class="m2-bar-label">All three combined (ensemble)</span>
+            <div class="m2-bar-track"><div class="m2-bar-fill hl" style="width: {{ (metrics.ensemble.test_split.macro_f1*100)|round(1) }}%"></div><div class="m2-threshold" style="left: {{ (targets.xgboost_macro_f1*100) }}%"></div></div>
+            <b>{{ '%.2f'|format(metrics.ensemble.test_split.macro_f1) }}</b></div>{% endif %}
+        </div>
+        <p class="muted small-note">Vertical line = project target of {{ (targets.xgboost_macro_f1*100)|int }}% macro F1 for XGBoost.</p>
+        <div class="m2-table-wrap"><table class="m2-table"><thead><tr><th>Model</th><th>Accuracy</th><th>Macro precision</th><th>Macro recall</th><th>Macro F1</th><th>Top-3</th><th>Top-5</th><th>CV macro F1</th><th>Best parameters</th></tr></thead><tbody>
+        {% for m in metrics.models %}<tr><td>{{ m.display_name }}</td><td>{{ '%.3f'|format(m.accuracy) }}</td><td>{{ '%.3f'|format(m.macro_precision) }}</td><td>{{ '%.3f'|format(m.macro_recall) }}</td><td>{{ '%.3f'|format(m.macro_f1) }}</td><td>{{ '%.3f'|format(m.top3_recall) }}</td><td>{{ '%.3f'|format(m.top5_recall) }}</td><td>{{ '%.3f'|format(m.cv_macro_f1) }}</td><td class="muted">{{ m.best_params }}</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+
+      <section class="m2-two">
+        <div class="content-panel"><h3>Milestone 2 targets</h3>
+          <ul class="m2-targets">
+            <li class="{{ 'ok' if metrics.targets_met.xgboost_macro_f1 else 'no' }}">XGBoost ensemble macro F1 ≥ {{ (targets.xgboost_macro_f1*100)|int }}% <b>{{ 'met' if metrics.targets_met.xgboost_macro_f1 else 'not met' }}</b></li>
+            <li class="{{ 'ok' if metrics.targets_met.top5_recall else 'no' }}">Top-5 recall ≥ {{ (targets.top5_recall*100)|int }}% <b>{{ 'met' if metrics.targets_met.top5_recall else 'not met' }}</b></li>
+            <li class="{{ 'ok' if metrics.targets_met.synonym_alignment else 'no' }}">Synonym cosine alignment ≥ {{ (targets.synonym_alignment*100)|int }}% <b>{{ 'met' if metrics.targets_met.synonym_alignment else 'not met' }}</b></li>
+          </ul>
+          {% if metrics.ensemble %}<p class="muted">Ensemble ({{ metrics.ensemble.cross_validated.folds }}-fold cross-validated over all {{ metrics.rows }} rows): macro F1 <b>{{ '%.3f'|format(metrics.ensemble.cross_validated.macro_f1) }}</b>, Top-5 <b>{{ '%.3f'|format(metrics.ensemble.cross_validated.top5_recall) }}</b>. On the single held-out split: macro F1 <b>{{ '%.3f'|format(metrics.ensemble.test_split.macro_f1) }}</b>. Cross-validation is the more reliable figure because some careers have only a few test examples.</p>{% endif %}
+          <p class="muted">Embedding backend: <b>{{ metrics.embedding_backend|upper }}</b> · mean synonym cosine <b>{{ metrics.synonym_alignment.mean_cosine }}</b> · {{ (metrics.synonym_alignment.share_at_or_above_threshold*100)|round|int }}% of {{ metrics.synonym_alignment.pairs }} pairs ≥ {{ metrics.synonym_alignment.threshold }}. Canonical skill names are matched first (for example JS → JavaScript), so these pairs align by design.{% if metrics.synonym_alignment.unseen_pairs %} On {{ metrics.synonym_alignment.unseen_pairs }} unseen paraphrases the embedding alone scores <b>{{ metrics.synonym_alignment.unseen_mean_cosine }}</b>.{% endif %}</p>
+          <h4>Validation sets</h4>
+          {% set b = metrics.benchmarks %}
+          {% if b.curated_transitions %}<p class="muted">Curated transitions sample ({{ b.curated_transitions.rows }} rows): Top-1 <b>{{ b.curated_transitions.top1_accuracy }}</b>, Top-5 <b>{{ b.curated_transitions.top5_recall }}</b></p>{% endif %}
+          {% if b.external_benchmark %}<p class="muted">External benchmark ({{ b.external_benchmark.rows }} rows): Top-1 <b>{{ b.external_benchmark.top1_accuracy }}</b>, Top-5 <b>{{ b.external_benchmark.top5_recall }}</b></p>
+          {% else %}<p class="muted">SemEval / LinkedIn files not supplied. Put an export at <code>data/external_benchmark.csv</code> (columns <code>skills,target_career</code>) and re-run training.</p>{% endif %}
+          <p class="muted small-note">Data source: {{ metrics.data_source }} · trained {{ metrics.trained_at }}.</p>
+        </div>
+        <div class="content-panel"><h3>Your Top-5 right now</h3>
+          {% if top_rows %}<table class="m2-table"><thead><tr><th>#</th><th>Career</th><th>Composite</th><th>Confidence</th></tr></thead><tbody>
+            {% for r in top_rows %}<tr><td>{{ r.rank }}</td><td>{{ r.career }}</td><td>{{ r.composite }}</td><td>{{ r.confidence }}%</td></tr>{% endfor %}</tbody></table>
+            <p class="muted small-note">Models used: {{ members|length }}. <a href="{{ url_for('m2.recommendations') }}">See details →</a></p>
+          {% else %}<p class="muted">Add skills to your profile or upload a resume to see your ranking.</p>{% endif %}
+        </div>
+      </section>
+
+      {% if scatter %}
+      <section class="content-panel"><h3>t-SNE of skill embeddings <span class="muted">({{ scatter.backend|upper }} embeddings, {{ scatter.points|length }} sampled profiles)</span></h3>
+        <svg id="m2-tsne" viewBox="0 0 760 420" role="img" aria-label="t-SNE scatter plot of skill embeddings coloured by career"></svg>
+        <div id="m2-legend" class="m2-legend"></div>
+      </section>
+      <script>
+      (function(){
+        var data = {{ scatter.points|tojson }}; var svg = document.getElementById('m2-tsne');
+        var xs = data.map(function(p){return p.x}), ys = data.map(function(p){return p.y});
+        var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs), minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
+        var careers = Array.from(new Set(data.map(function(p){return p.career}))).sort();
+        var color = function(c){ return 'hsl(' + Math.round(careers.indexOf(c)*360/careers.length) + ',62%,52%)'; };
+        var out=''; data.forEach(function(p){
+          var cx = 20 + (p.x-minX)/(maxX-minX||1)*720, cy = 20 + (p.y-minY)/(maxY-minY||1)*380;
+          out += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="3.2" fill="'+color(p.career)+'" fill-opacity=".75"><title>'+p.career+'</title></circle>'; });
+        svg.innerHTML = out;
+        document.getElementById('m2-legend').innerHTML = careers.map(function(c){return '<span><i style="background:'+color(c)+'"></i>'+c+'</span>'}).join('');
+      })();
+      </script>
+      {% endif %}
+    {% endif %}
+    <footer class="footer">CareerCast <span>·</span> Milestone 2</footer>
+  </main>
+</div>
+{% endblock %}

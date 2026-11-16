@@ -1,0 +1,6 @@
+# OPTIONAL: Sentence-BERT skill embeddings (large download: PyTorch + model weights).
+# Without these, Milestone 2 automatically uses an offline TF-IDF + SVD (LSA) embedding.
+-r requirements-milestone2.txt
+sentence-transformers>=3.0
+datasets
+accelerate

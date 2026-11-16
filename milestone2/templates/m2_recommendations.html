@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Top-K Career Recommendations | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m2.static', filename='m2.css') }}">
+<div class="app-layout">
+  {% with active='rec' %}{% include "m2_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">MILESTONE 2 · RECOMMENDATION ENGINE</div><h1>Top-{{ k }} Career Recommendations</h1>
+      <p>Ensemble model probability, skill alignment, local demand and salary fit, in one ranking.</p></div>
+      <a class="btn btn-outline" href="{{ url_for('m2.export_recommendations') }}">Export CSV ↓</a></header>
+    <section class="content-panel">
+      <div class="panel-heading"><div class="panel-icon">⌖</div><div><h2>Your location &amp; salary goals</h2><p>These change demand, salary estimates and the learning path.</p></div></div>
+      {% with next_url=url_for('m2.recommendations', k=k) %}{% include "m2_prefs_form.html" %}{% endwith %}
+    </section>
+
+    {% if synthetic %}<div class="m2-banner warn">⚠ The Random Forest / XGBoost members were trained on <b>synthetic bootstrap data</b> (no <code>data/jobs.csv</code> found). Retrain with your dataset for real-world scores: <code>python -m milestone2.train</code>.</div>{% endif %}
+
+    {% if rows and 'random_forest' not in members %}<div class="m2-banner warn">⚠ The Random Forest / XGBoost ensemble could not be loaded, so only the Milestone 1 model is being used. Run <code>python -m milestone2.train</code> to rebuild it for your Python / scikit-learn version.</div>{% endif %}
+
+    {% if not rows %}
+      <div class="empty-state"><h3>No skills found yet</h3><p>Add technical skills on your <a href="{{ url_for('profile') }}">profile</a> or upload a resume in the <a href="{{ url_for('resume_analyzer') }}">resume analyzer</a>.</p></div>
+    {% else %}
+    <section class="m2-meta">
+      <span>Models in the ensemble: <b>{{ members|length }}</b></span>
+      <span>City: <b>{{ prefs.city }}</b></span>
+      {% if course_skills %}<span>Skills earned from courses: <b>{{ course_skills|length }}</b></span>{% endif %}
+      <form method="GET" class="m2-k"><label>Show top <select name="k" onchange="this.form.submit()">{% for n in [3,5,8,10,15] %}<option value="{{ n }}" {% if n==k %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label></form>
+    </section>
+    <div class="recommendation-list">
+    {% for r in rows %}
+      <article class="recommendation-card m2-card">
+        <div class="recommendation-head">
+          <div><div class="rank-label">#{{ r.rank }}{% if r.interest_match %} · MATCHES YOUR INTEREST{% endif %}</div><h3>{{ r.career }}</h3><p class="muted">{{ r.summary }}</p></div>
+          <div class="score-pill" title="Composite of model, alignment, demand and salary fit">{{ r.composite }}<small>/100</small></div>
+        </div>
+        <div class="m2-grid">
+          <div><small>MODEL CONFIDENCE</small><b>{{ r.confidence }}%</b><span class="muted">agreement range {{ r.range_low }}–{{ r.range_high }}%</span></div>
+          <div><small>SKILL ALIGNMENT</small><b>{{ r.alignment }}%</b><div class="progress"><span style="width: {{ r.alignment }}%"></span></div></div>
+          <div><small>DEMAND IN {{ r.city|upper }}</small><b>{{ r.demand }}/100</b><div class="progress"><span style="width: {{ r.demand }}%"></span></div></div>
+          <div><small>INDICATIVE SALARY</small><b>₹{{ r.salary_low }}–{{ r.salary_high }} LPA</b>
+            {% if r.salary_fit is not none %}<span class="muted">{% if r.salary_fit >= 1 %}meets your target{% else %}{{ (r.salary_fit*100)|round|int }}% of your target{% endif %}</span>{% else %}<span class="muted">add a salary goal above</span>{% endif %}</div>
+        </div>
+        <div class="split-columns">
+          <section><h4>✓ Skills you have ({{ r.matched|length }})</h4>{% if r.matched %}<div class="skill-chips">{% for s in r.matched %}<span class="chip-success">{{ s }}</span>{% endfor %}</div>{% else %}<p class="muted">None yet.</p>{% endif %}</section>
+          <section><h4>＋ Skills to develop ({{ r.missing|length }})</h4>{% if r.missing %}<div class="skill-chips">{% for s in r.missing %}<span class="chip-missing">{{ s }}</span>{% endfor %}</div>{% else %}<p class="muted">Nothing missing.</p>{% endif %}</section>
+        </div>
+        <details class="m2-details"><summary>Scores from each model</summary>
+          <ul>{% for name, score in r.member_scores.items() %}<li>{{ name }}: <b>{{ score }}%</b></li>{% endfor %}</ul></details>
+        <div class="m2-actions">
+          <a class="btn btn-primary" href="{{ url_for('m2.learning_path', career=r.career) }}">Start learning path {% if r.level %}· Level: {{ level_names[r.level] }}{% endif %} <span>→</span></a>
+          {% if r.career in m1_profiles %}<a class="btn btn-outline" href="{{ url_for('skill_gap', career=r.career) }}">Milestone 1 skill gap</a>{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <p class="muted small-note">Model confidence = mean probability across ensemble members; the range is the min–max across members (agreement), not a statistical confidence interval. Salary and demand are indicative planning estimates, not live job-market data. Scores are not guarantees of employment.</p>
+    {% endif %}
+    <footer class="footer">CareerCast <span>·</span> Milestone 2</footer>
+  </main>
+</div>
+{% endblock %}

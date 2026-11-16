@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Interview results | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m3.static', filename='m3.css') }}">
+<div class="app-layout">
+  {% with active='interview' %}{% include "m3_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">PERFORMANCE ANALYSIS</div><h1>{{ data.role }} · {{ data.interview_type }}</h1>
+      <p>Submitted {{ data.submitted_at[:16] }} UTC · {{ analysis.questions }} questions · evaluated by the <b>{{ 'Claude AI' if engine == 'ai' else 'built-in offline' }}</b> engine</p></div>
+      <div class="m2-actions"><a class="btn btn-outline" href="{{ url_for('m3.interview_export', session_id=data.id) }}">Export CSV</a>
+        <form method="POST" action="{{ url_for('m3.interview_start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="role" value="{{ data.role }}"><input type="hidden" name="interview_type" value="{{ data.interview_type }}"><input type="hidden" name="count" value="{{ data.question_count }}"><button class="btn btn-primary" type="submit">Retake with new questions</button></form></div></header>
+
+    <section class="m3-hero">
+      <div class="m3-score"><div class="m3-ring" style="--p: {{ analysis.percent }}"><b>{{ analysis.percent|round|int }}%</b></div></div>
+      <div><div class="eyebrow">OVERALL RESULT</div><h2>{{ analysis.grade }}</h2>
+        <p>{{ analysis.total }} / {{ analysis.max }} marks · {{ analysis.answered }} of {{ analysis.questions }} answered{% if analysis.seconds %} · {{ (analysis.seconds // 60) }} min {{ analysis.seconds % 60 }} s{% endif %}</p>
+        <p class="muted">{{ note }}</p>
+        {% if analysis.extras.aptitude_total %}<span class="m3-badge soft">Aptitude {{ analysis.extras.aptitude_correct }}/{{ analysis.extras.aptitude_total }} correct</span>{% endif %}
+        {% if analysis.extras.coding_total %}<span class="m3-badge soft">Coding {{ analysis.extras.coding_solved }}/{{ analysis.extras.coding_total }} fully solved{% if analysis.extras.tests_total %} · {{ analysis.extras.tests_passed }}/{{ analysis.extras.tests_total }} tests{% endif %}</span>{% endif %}</div>
+    </section>
+
+    <section class="m2-two">
+      <div class="content-panel"><h3>Score by question type</h3><div class="m2-bars">
+        {% for t in analysis.by_type %}<div class="m2-bar-row"><span class="m2-bar-label">{{ t.type }} ({{ t.answered }}/{{ t.questions }} answered)</span><div class="m2-bar-track"><div class="m2-bar-fill hl" style="width: {{ t.percent }}%"></div></div><b>{{ t.percent|round|int }}%</b></div>{% endfor %}</div>
+        <h3>Score by topic</h3><div class="m2-bars">
+        {% for t in analysis.by_topic[:10] %}<div class="m2-bar-row"><span class="m2-bar-label">{{ t.topic }}</span><div class="m2-bar-track"><div class="m2-bar-fill {{ 'hl' if t.percent >= 60 else 'low' }}" style="width: {{ t.percent }}%"></div></div><b>{{ t.percent|round|int }}%</b></div>{% endfor %}</div>
+        {% if analysis.by_topic|length > 10 %}<p class="muted small-note">Weakest 10 of {{ analysis.by_topic|length }} topics shown.</p>{% endif %}</div>
+      <div class="content-panel"><h3>Strengths</h3>{% if analysis.strengths %}<div class="skill-chips">{% for s in analysis.strengths %}<span class="chip-success">{{ s.topic }} · {{ s.percent|round|int }}%</span>{% endfor %}</div>{% else %}<p class="muted">No topic reached 70% yet.</p>{% endif %}
+        <h3>Needs work</h3>{% if analysis.weaknesses %}<div class="skill-chips">{% for s in analysis.weaknesses %}<span class="chip-missing">{{ s.topic }} · {{ s.percent|round|int }}%</span>{% endfor %}</div>{% else %}<p class="muted">No topic below 60%. Nice work.</p>{% endif %}
+        <h3>What to do next</h3><ul class="m3-tips">{% for t in analysis.tips %}<li>{{ t }}</li>{% endfor %}</ul>
+        <div class="m2-actions"><a class="btn btn-outline" href="{{ url_for('m3.skill_gap', role=data.role) }}">Skill gap report for {{ data.role }} →</a><a class="btn btn-outline" href="{{ url_for('m3.interview_history') }}">All interviews</a></div></div>
+    </section>
+
+    <section class="content-panel" style="margin-top:20px"><h3>Question-by-question feedback</h3>
+      {% for it in items %}{% set ev = it.ev %}
+      <details class="m3-item {{ 'bad' if ev.score < 5 else 'ok' if ev.score >= 7 else 'mid' }}"><summary><span class="m3-no">{{ it.number }}</span><span class="m3-sq">{{ it.q.question }}</span><span class="m3-sc">{{ ev.score }}/10 · {{ ev.verdict }}</span></summary>
+        <div class="m3-body"><p class="muted">{{ it.q.type|upper }} · {{ it.q.topic }} · {{ 'AI engine' if ev.engine == 'ai' else 'offline engine' }}</p>
+          <h4>Your answer</h4>{% if it.answer %}<pre class="m3-ans">{{ it.answer }}</pre>{% else %}<p class="muted">Not answered.</p>{% endif %}
+          <h4>Feedback</h4><ul>{% for f in ev.feedback if f %}<li>{{ f }}</li>{% endfor %}</ul>
+          {% if it.q.kind != 'mcq' and it.q.reference %}<h4>Model answer</h4><p>{{ it.q.reference }}</p>{% endif %}
+          {% if it.q.kind == 'code' %}<h4>Reference approach</h4><p class="muted">Compare your function with the expected behaviour shown by the failed test cases above.</p>{% endif %}</div></details>{% endfor %}
+    </section>
+  </main>
+</div>
+{% endblock %}

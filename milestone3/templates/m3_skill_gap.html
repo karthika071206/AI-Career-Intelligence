@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap Report | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m3.static', filename='m3.css') }}">
+<div class="app-layout">
+  {% with active='gap' %}{% include "m3_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">MILESTONE 3 · SKILL GAP ANALYSIS</div><h1>Skill Gap Report</h1><p>Missing skills for your target role, ranked by priority with practice tasks and courses.</p></div>
+      <div class="m2-actions"><a class="btn btn-outline" href="{{ url_for('m3.skill_gap_csv', role=report.role) }}">Export CSV</a><a class="btn btn-outline" href="{{ url_for('m3.skill_gap_pdf', role=report.role) }}">Export PDF</a></div></header>
+    <section class="content-panel">
+      <form method="GET" action="{{ url_for('m3.skill_gap') }}" class="career-select-form"><div class="field"><label for="role">Target role</label>
+        <select name="role" id="role" onchange="this.form.submit()">{% for r in roles %}<option value="{{ r }}" {% if r == report.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div><button class="btn btn-primary" type="submit">Analyze →</button></form>
+      <div class="m3-gapbox"><div class="m3-card"><div class="m3-meter"><span style="width: {{ report.alignment }}%"></span></div><div class="eyebrow">SKILL ALIGNMENT</div><div class="large-score">{{ report.alignment|round|int }}<span>%</span></div><p>{{ report.matched|length }} of {{ report.required|length }} skills matched</p></div>
+        <div class="m3-card"><div class="eyebrow">TIME TO CLOSE THE GAP</div><div class="large-score">{{ report.estimated_hours }}<span> h</span></div><p>about {{ report.weeks_at_10h }} weeks at 10 hours a week</p></div>
+        <div class="m3-card"><div class="eyebrow">READINESS</div><p class="m3-ready">{{ report.readiness }}</p><p class="muted">{{ report.summary }}</p></div></div>
+      {% if not skills %}<div class="m2-banner info">No skills found yet. Add skills to your profile or analyse a resume to get a meaningful report.</div>{% endif %}
+      {% if weak %}<div class="m2-banner info">Interview practice shows weak topics: <b>{{ weak|join(', ') }}</b>. Matching skills are prioritised below.</div>{% endif %}
+      <div class="split-columns gap-columns"><section><h3>✓ Skills you have</h3>{% if report.matched %}<div class="skill-chips">{% for s in report.matched %}<span class="chip-success">{{ s }}</span>{% endfor %}</div>{% else %}<p class="muted">None of this role's skills were found yet.</p>{% endif %}</section>
+        <section><h3>＋ Skills to develop</h3>{% if report.missing %}<div class="skill-chips">{% for s in report.missing %}<span class="chip-missing">{{ s }}</span>{% endfor %}</div>{% else %}<p class="muted">You cover every skill in this role's checklist.</p>{% endif %}</section></div>
+      {% if report.gaps %}<h2>Competency improvement plan</h2>
+      <div class="m3-gaps">{% for g in report.gaps %}<article class="m3-gap p-{{ g.priority|lower }}"><div class="m3-gaphead"><h3>{{ loop.index }}. {{ g.skill }}</h3><span class="m3-badge prio-{{ g.priority|lower }}">{{ g.priority }} priority</span></div>
+        <p class="muted">{{ g.why }}</p><p><b>Practice:</b> {{ g.action }}</p>
+        {% if g.courses %}<p><b>Learn:</b></p><ul>{% for c in g.courses %}<li><a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.title }}</a> <span class="muted">· {{ c.provider }} · {{ c.hours }} h · {{ c.cost }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="muted">No catalogued course yet. Search the official documentation for {{ g.skill }}.</p>{% endif %}</article>{% endfor %}</div>{% endif %}
+      <div class="privacy-callout"><span>ⓘ</span><p>Requirements come from a curated starter checklist, not live job postings. Course links point to official pages; confirm price and content with the provider. Hours are rough estimates.</p></div>
+      <div class="m2-actions"><a class="btn btn-outline" href="{{ url_for('m3.interview_home', role=report.role) }}">Practise interviews for {{ report.role }} →</a><a class="btn btn-outline" href="{{ url_for('m2.learning_path') }}">Open the staged learning path</a></div>
+    </section>
+  </main>
+</div>
+{% endblock %}

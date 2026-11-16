@@ -1,0 +1,12 @@
+<form method="POST" action="{{ url_for('m2.preferences') }}" class="m2-prefs">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <div class="field"><label for="city">Preferred work location</label>
+    <select name="city" id="city">{% for c in cities %}<option value="{{ c }}" {% if c == prefs.city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="experience_years">Experience (years)</label>
+    <input type="number" step="0.5" min="0" max="40" name="experience_years" id="experience_years" value="{{ prefs.experience_years }}"></div>
+  <div class="field"><label for="expected_salary_lpa">Expected salary (₹ LPA)</label>
+    <input type="number" step="0.5" min="1" max="500" name="expected_salary_lpa" id="expected_salary_lpa" value="{{ prefs.expected_salary_lpa if prefs.expected_salary_lpa else '' }}" placeholder="e.g. 12"></div>
+  <label class="m2-check"><input type="checkbox" name="free_only" value="1" {% if prefs.free_only %}checked{% endif %}> Free courses only</label>
+  <button class="btn btn-primary" type="submit">Update <span>→</span></button>
+</form>

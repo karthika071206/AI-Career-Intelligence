@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Question {{ number }} of {{ total }} | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m3.static', filename='m3.css') }}">
+<div class="app-layout">
+  {% with active='interview' %}{% include "m3_sidebar.html" %}{% endwith %}
+  <main class="workspace">
+    <header class="workspace-header"><div><div class="eyebrow">{{ data.interview_type|upper }} INTERVIEW · {{ data.role|upper }}</div><h1>Question {{ number }} <span class="muted">of {{ total }}</span></h1>
+      <p>{{ answered|length }} answered · <span id="timer" data-start="{{ elapsed }}">00:00</span> elapsed</p></div>
+      <a class="btn btn-outline" href="{{ url_for('m3.interview_home') }}">Leave (progress is saved)</a></header>
+    <div class="progress m3-progress"><span style="width: {{ (answered|length / total * 100)|round(1) }}%"></span></div>
+
+    <form id="qform" method="POST" action="{{ url_for('m3.interview_answer', session_id=data.id) }}" class="m3-layout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="q" value="{{ number }}">
+      <section class="content-panel m3-question">
+        <div class="m3-qmeta"><span class="m3-badge">{{ question.type|upper }}</span><span class="m3-badge soft">{{ question.topic }}</span>{% if question.source == 'ai' %}<span class="m3-badge ai">AI-written</span>{% endif %}</div>
+        <h2>{{ question.question }}</h2>
+        {% if question.kind == 'mcq' %}
+          <div class="m3-options">{% for opt in question.options %}
+            <label class="m3-option"><input type="radio" name="answer" value="{{ loop.index0 }}" {% if saved|string == loop.index0|string %}checked{% endif %}><span>{{ 'ABCD'[loop.index0] }}</span>{{ opt }}</label>{% endfor %}</div>
+        {% elif question.kind == 'code' %}
+          <p class="muted">Write a Python function <code>{{ question.func }}</code>. It is run against hidden-style test cases when you submit the interview. Return the result, do not print it.</p>
+          <textarea name="answer" id="answer" class="m3-code" rows="14" spellcheck="false">{{ saved }}</textarea>
+        {% else %}
+          <textarea name="answer" id="answer" rows="9" placeholder="Type your answer here, or use the microphone to speak it.">{{ saved }}</textarea>
+          <div class="m3-tools"><button type="button" id="mic" class="btn btn-outline" hidden>🎤 Record answer</button><span id="mic-status" class="muted"></span><span class="muted" id="wc"></span></div>
+        {% endif %}
+      </section>
+
+      <aside class="content-panel m3-palette"><h3>Questions</h3>
+        <div class="m3-grid">{% for n in range(1, total + 1) %}
+          <button class="m3-cell {% if n == number %}current{% elif (n - 1) in answered %}done{% endif %}" type="submit" name="goto" value="{{ n }}" formnovalidate>{{ n }}</button>{% endfor %}</div>
+        <p class="muted small-note"><span class="m3-dot done"></span> answered <span class="m3-dot"></span> not yet</p>
+        <button class="btn btn-primary btn-full" type="submit" name="action" value="submit">Review &amp; submit →</button>
+      </aside>
+
+      <div class="m3-nav-row">
+        <button class="btn btn-outline" type="submit" name="action" value="prev" {% if number == 1 %}disabled{% endif %}>← Previous</button>
+        <button class="btn btn-primary" type="submit" name="action" value="next">{{ 'Save & next →' if number < total else 'Save' }}</button>
+      </div>
+    </form>
+  </main>
+</div>
+<script>
+  const timer = document.getElementById('timer'); let secs = parseInt(timer.dataset.start || '0', 10);
+  const draw = () => { const m = String(Math.floor(secs / 60)).padStart(2, '0'), s = String(secs % 60).padStart(2, '0'); timer.textContent = m + ':' + s; };
+  draw(); setInterval(() => { secs += 1; draw(); }, 1000);
+  const box = document.getElementById('answer'), wc = document.getElementById('wc');
+  if (box && wc) { const count = () => { const n = (box.value.trim().match(/\S+/g) || []).length; wc.textContent = n + ' words'; }; box.addEventListener('input', count); count(); }
+  const mic = document.getElementById('mic'), status = document.getElementById('mic-status');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (mic && SR) {
+    mic.hidden = false; let rec = null, on = false;
+    mic.addEventListener('click', () => {
+      if (on) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false; rec.continuous = true;
+      rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) { box.value = (box.value + ' ' + e.results[i][0].transcript).trim(); box.dispatchEvent(new Event('input')); } } };
+      rec.onstart = () => { on = true; mic.textContent = '⏹ Stop recording'; status.textContent = 'Listening...'; };
+      rec.onend = () => { on = false; mic.textContent = '🎤 Record answer'; status.textContent = ''; };
+      rec.onerror = () => { status.textContent = 'Microphone unavailable. Please type your answer.'; };
+      rec.start();
+    });
+  }
+  const code = document.querySelector('.m3-code');
+  if (code) code.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); const s = code.selectionStart; code.value = code.value.slice(0, s) + '    ' + code.value.slice(code.selectionEnd); code.selectionStart = code.selectionEnd = s + 4; } });
+</script>
+{% endblock %}

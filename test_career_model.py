@@ -1,7 +1,9 @@
 import joblib
 from pathlib import Path
 
-model_path = Path(__file__).resolve().parent / "models" / "career_multifeature_model.joblib"
+model_path = Path(
+    "CareerCast_Milestone1_Updated/models/career_multifeature_model.joblib"
+)
 
 if not model_path.exists():
     print("ERROR: Model file not found.")
