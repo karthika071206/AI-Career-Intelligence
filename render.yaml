@@ -1,0 +1,12 @@
+# Render Blueprint: Render builds the Dockerfile and gives you a public URL.
+services:
+  - type: web
+    name: careercast
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CAREERCAST_RUN_CODE   # never execute visitors' code on a public server
+        value: "0"

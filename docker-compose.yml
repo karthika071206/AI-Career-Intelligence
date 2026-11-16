@@ -1,0 +1,13 @@
+# One command:  docker compose up --build     then open http://localhost:5000
+services:
+  careercast:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me-to-a-long-random-value}
+      CAREERCAST_RUN_CODE: ${CAREERCAST_RUN_CODE:-0}
+      # ANTHROPIC_API_KEY: ""        # optional: AI mode for Interview Practice
+      # ADZUNA_APP_ID: ""            # optional: real job alerts
+      # ADZUNA_APP_KEY: ""
+    restart: unless-stopped
