@@ -8,7 +8,7 @@
 
 <br>
 
-[![Status](https://img.shields.io/badge/STATUS-LIVE%20DEMO-2dd4bf?style=for-the-badge&labelColor=1a1024)](https://careercast.onrender.com)
+[![Status](https://img.shields.io/badge/STATUS-LIVE%20DEMO-2dd4bf?style=for-the-badge&labelColor=1a1024)](https://ai-career-intelligence-b5wl.onrender.com)
 [![Python](https://img.shields.io/badge/PYTHON-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=1a1024)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/FLASK-3.x-000000?style=for-the-badge&logo=flask&logoColor=white&labelColor=1a1024)](https://flask.palletsprojects.com/)
 [![scikit-learn](https://img.shields.io/badge/SCIKIT--LEARN-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white&labelColor=1a1024)](https://scikit-learn.org/)
@@ -18,7 +18,7 @@
 
 <br>
 
-[![🚀 LIVE DEMO](https://img.shields.io/badge/🚀_LIVE_DEMO-CAREERCAST-6d5dfc?style=for-the-badge&labelColor=1a1024)](https://careercast.onrender.com)
+[![🚀 LIVE DEMO](https://img.shields.io/badge/🚀_LIVE_DEMO-CAREERCAST-6d5dfc?style=for-the-badge&labelColor=1a1024)](https://ai-career-intelligence-b5wl.onrender.com)
 [![▶ RUN LOCALLY](https://img.shields.io/badge/▶_RUN_LOCALLY-ONE_CLICK-2dd4bf?style=for-the-badge&labelColor=1a1024)](#-quick-start--one-click)
 [![GITHUB](https://img.shields.io/badge/GITHUB-KARTHIKA071206-000000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/karthika071206)
 
@@ -158,7 +158,7 @@ Render reads [`render.yaml`](render.yaml), builds the [`Dockerfile`](Dockerfile)
 
 | Command | What runs |
 | --- | --- |
-| `python start.py` | **Everything in the browser** (Milestones 1 + 2 + 3 + Notifications) |
+| `python start.py` | **Everything in the browser** (Milestones 1 + 2 + 3 + 4 + Notifications) |
 | `python start.py --all` | The above + REST API (`:8000/docs`) + Streamlit UI (`:8501`) |
 | `python start.py --no-browser` | Same, without opening a browser tab |
 | `python run_milestone4.py` | **Everything above + Milestone 4** (Settings, Help & Support) |

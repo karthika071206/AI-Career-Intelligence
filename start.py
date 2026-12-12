@@ -113,7 +113,7 @@ def serve():
     host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "5000"))
 
-    from run_notifications import app, service, start_side_services   # Milestones 1+2+3 + Notifications
+    from run_milestone4 import app, service, start_side_services   # Milestones 1-4 + Notifications
     from milestone2.bootstrap import ensure_models
     from milestone3.registry import ensure_registry
 
