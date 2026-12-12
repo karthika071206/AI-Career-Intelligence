@@ -9,3 +9,4 @@ mlruns/
 mlartifacts/
 models/m3_api_benchmark.json
 *.db
+user_uploads/
