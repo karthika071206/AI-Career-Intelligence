@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Settings | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m4.static', filename='m4.css') }}">
+<div class="app-layout">
+  {% include "m4_sidebar.html" %}
+  <main class="workspace">
+    {% set page_title = 'Settings' %}{% include "m4_topbar.html" %}
+    <header class="workspace-header"><div><div class="eyebrow">YOUR ACCOUNT</div><h1>Settings</h1>
+      <p>Manage your account details and security.</p></div></header>
+
+    <section class="content-panel m4-panel">
+      <nav class="m4-tabs" role="tablist">
+        <a class="{{ 'on' if tab == 'account' }}" href="{{ url_for('m4.settings', tab='account') }}">Account</a>
+        <a class="{{ 'on' if tab == 'security' }}" href="{{ url_for('m4.settings', tab='security') }}">Security</a>
+      </nav>
+
+      {% if tab == 'account' %}
+      <div class="m4-block">
+        <h3>Profile picture</h3><p class="muted">PNG, JPG or WEBP, up to 2 MB.</p>
+        <div class="m4-photo">
+          <span class="m4-avatar big">{% if acct.avatar_file %}<img src="{{ url_for('m4.avatar', v=avatar_v) }}" alt="Your profile picture">{% else %}{{ initial }}{% endif %}</span>
+          <form method="POST" action="{{ url_for('m4.upload_avatar') }}" enctype="multipart/form-data" class="m4-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required>
+            <button class="btn btn-primary" type="submit">Upload picture</button>
+          </form>
+          {% if acct.avatar_file %}<form method="POST" action="{{ url_for('m4.remove_avatar') }}" class="m4-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Remove</button></form>{% endif %}
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('m4.save_profile') }}" class="m4-block m4-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ acct.full_name }}" maxlength="100" required></div>
+        <div class="field"><label for="preferred_role">Preferred role</label>
+          <select id="preferred_role" name="preferred_role">{% for r in roles %}<option {{ 'selected' if r == acct.role }}>{{ r }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="preferred_location">Preferred location</label>
+          <select id="preferred_location" name="preferred_location">{% for c in cities %}<option {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="education">Education</label><input id="education" name="education" value="{{ acct.education }}" maxlength="100" placeholder="e.g. B.Tech" required></div>
+        <div class="field"><label for="mobile">Mobile number</label><input id="mobile" name="mobile" value="{{ acct.mobile }}" maxlength="20" placeholder="+91 98765 43210" inputmode="tel"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
+      </form>
+
+      <form method="POST" action="{{ url_for('m4.update_email') }}" class="m4-block m4-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field field-wide"><h3>Email address</h3><p class="muted">Used to sign in to your account. Enter your current password to confirm a change.</p></div>
+        <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" value="{{ acct.email }}" maxlength="254" required></div>
+        <div class="field"><label for="email_pw">Current password</label><input id="email_pw" name="current_password" type="password" autocomplete="current-password" required></div>
+        <div class="form-actions"><button class="btn btn-outline" type="submit">Update email</button></div>
+      </form>
+
+      {% else %}
+      <form method="POST" action="{{ url_for('m4.change_password') }}" class="m4-block m4-grid" id="pw-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field field-wide"><h3>Password and sign-in</h3><p class="muted">Choose a strong password you do not use elsewhere.</p></div>
+        <div class="field field-wide"><label for="current_password">Current password</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="new_password">New password</label><input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="{{ min_len }}" required></div>
+        <div class="field"><label for="confirm_password">Confirm new password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required></div>
+        <div class="field field-wide"><div class="m4-meter"><i id="pw-bar"></i></div>
+          <small id="pw-hint">Use {{ min_len }} or more characters, with letters and numbers.</small></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Change password</button></div>
+      </form>
+
+      <div class="m4-block">
+        <div class="m4-row"><div><h3>Login session management</h3><p class="muted">Devices currently signed in to your account. Ending a session signs that device out immediately.</p></div>
+          {% if sessions|length > 1 %}<form method="POST" action="{{ url_for('m4.revoke_others') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Sign out other devices</button></form>{% endif %}</div>
+        {% for s in sessions %}
+        <div class="m4-session {{ 'current' if s.current }}">
+          <div><b>{{ s.device or 'Unknown device' }}</b>{% if s.current %}<span class="m3-badge ai">This device · Active</span>{% endif %}
+            <small class="muted">IP {{ s.ip or 'unknown' }} · signed in {{ s.created_at[:16] }} UTC · last active {{ s.last_seen[:16] }} UTC</small></div>
+          {% if not s.current %}<form method="POST" action="{{ url_for('m4.revoke_session', row_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Sign out</button></form>{% endif %}
+        </div>
+        {% else %}<p class="muted">No active sessions found.</p>{% endfor %}
+      </div>
+
+      <div class="m4-block m4-row">
+        <div><h3>Sign out</h3><p class="muted">Log out of this device, or of every device at once.</p></div>
+        <div class="m4-inline">
+          <form method="POST" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline" type="submit">Log out</button></form>
+          <form method="POST" action="{{ url_for('m4.logout_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger" type="submit">Log out everywhere</button></form>
+        </div>
+      </div>
+      <script>
+      (function(){var p=document.getElementById('new_password'),c=document.getElementById('confirm_password'),bar=document.getElementById('pw-bar'),hint=document.getElementById('pw-hint'),min={{ min_len }};
+      var names=['Too short','Weak','Fair','Good','Strong'],cols=['#e5484d','#e5484d','#f5a524','#3fb27f','#16835e'];
+      function score(v){var s=0;if(v.length>=min)s++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))s++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v)||v.length>=min+6)s++;return v.length?s:0}
+      function upd(){var v=p.value,s=score(v);bar.style.width=(v?(s+1)*20:0)+'%';bar.style.background=cols[s];
+        hint.textContent=v?('Strength: '+names[s]+(c.value&&c.value!==v?' · passwords do not match':'')):('Use '+min+' or more characters, with letters and numbers.')}
+      p.addEventListener('input',upd);c.addEventListener('input',upd)})();
+      </script>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}

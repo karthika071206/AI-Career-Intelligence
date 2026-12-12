@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Help & Support | CareerCast{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('m4.static', filename='m4.css') }}">
+<div class="app-layout">
+  {% include "m4_sidebar.html" %}
+  <main class="workspace">
+    {% set page_title = 'Help & Support' %}{% include "m4_topbar.html" %}
+    <header class="workspace-header"><div><div class="eyebrow">WE ARE HERE TO HELP</div><h1>Help &amp; Support</h1>
+      <p>Find answers to common questions, explore workspace guides, or send a support request to the CareerCast team.</p></div>
+      <a class="btn btn-outline" href="mailto:{{ support_email }}?subject=CareerCast%20support">✉ Email support</a></header>
+
+    <div class="m4-cards">
+      <article><b>Getting started</b><p>Upload your resume first to unlock personalized role matches, skill gaps, and roadmap recommendations.</p></article>
+      <article><b>Report an issue</b><p>Found a bug or broken link? Use the support form below with "Bug report" and include the page name.</p></article>
+      <article><b>Account &amp; privacy</b><p>Update your email, password, or profile anytime from <a href="{{ url_for('m4.settings') }}">Settings</a>.</p></article>
+    </div>
+
+    <div class="m4-two">
+      <section class="content-panel">
+        <h3>Frequently asked questions</h3>
+        {% for f in faqs %}
+        <details class="m4-faq"><summary>{{ f.q }}</summary><p>{{ f.a }}</p><a href="{{ f.url }}">{{ f.label }} →</a></details>
+        {% endfor %}
+      </section>
+
+      <section class="content-panel">
+        <h3>Contact support or send feedback</h3>
+        <form method="POST" action="{{ url_for('m4.support') }}" class="m4-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="field"><label for="topic">Topic</label><select id="topic" name="topic">{% for t in topics %}<option {{ 'selected' if t == topic }}>{{ t }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="message">Message</label>
+            <textarea id="message" name="message" rows="6" maxlength="{{ max_chars }}" minlength="5" required placeholder="Describe your question, issue, or suggestion (5–{{ max_chars }} characters)…">{{ message }}</textarea></div>
+          <div class="m4-row"><small class="muted" id="count">0 / {{ max_chars }} characters</small><button class="btn btn-primary" type="submit">➤ Send request</button></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="content-panel" style="margin-top:20px">
+      <div class="m4-row"><h3>Your recent requests</h3><a class="btn btn-outline" href="{{ url_for('m4.support') }}">Refresh</a></div>
+      {% if not requests %}<p class="muted">You have not sent any requests yet.</p>
+      {% else %}<div class="m4-table-wrap"><table class="m4-table"><thead><tr><th>#</th><th>Topic</th><th>Message</th><th>Status</th><th>Sent</th></tr></thead><tbody>
+        {% for r in requests %}<tr><td>{{ r.id }}</td><td>{{ r.topic }}</td><td>{{ r.message[:140] }}{{ '…' if r.message|length > 140 }}</td><td><span class="m3-badge {{ 'ai' if r.status == 'Resolved' else 'soft' }}">{{ r.status }}</span></td><td>{{ r.created_at[:16] }} UTC</td></tr>{% endfor %}
+      </tbody></table></div>{% endif %}
+    </section>
+  </main>
+</div>
+<script>(function(){var t=document.getElementById('message'),c=document.getElementById('count'),m={{ max_chars }};function u(){c.textContent=t.value.length+' / '+m+' characters'}t.addEventListener('input',u);u()})();</script>
+{% endblock %}

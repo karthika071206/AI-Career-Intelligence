@@ -8,11 +8,3 @@ uploads/
 mlruns/
 mlartifacts/
 models/m3_api_benchmark.json
-.env
-venv/
-node_modules/
-__pycache__/
-*.pyc
-*.zip
-career_intelligence.db
-career_intelligence.db

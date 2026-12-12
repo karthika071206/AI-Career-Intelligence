@@ -1,0 +1,87 @@
+{
+  "model_name": "CareerCast_Recommender",
+  "versions": [
+    {
+      "version": 1,
+      "model": "xgboost",
+      "display_name": "XGBoost",
+      "status": "Archived",
+      "macro_f1": 0.7856,
+      "top5_recall": 0.9891,
+      "accuracy": 0.7978,
+      "best_params": {
+        "learning_rate": 0.2,
+        "max_depth": 6,
+        "n_estimators": 150
+      },
+      "trained_at": "2026-12-02 17:23:20",
+      "data_source": "jobs.csv",
+      "synthetic": false,
+      "mlflow_run_id": "19c10be6fa6f484faa8ae9bada6b4549",
+      "mlflow_version": 3
+    },
+    {
+      "version": 2,
+      "model": "random_forest",
+      "display_name": "Random Forest",
+      "status": "Archived",
+      "macro_f1": 0.812,
+      "top5_recall": 0.9945,
+      "accuracy": 0.8306,
+      "best_params": {
+        "max_depth": null,
+        "n_estimators": 200
+      },
+      "trained_at": "2026-12-02 17:23:20",
+      "data_source": "jobs.csv",
+      "synthetic": false,
+      "mlflow_run_id": "b678243fd4c5487bad9bd021f866b291",
+      "mlflow_version": 2
+    },
+    {
+      "version": 3,
+      "model": "logistic_regression",
+      "display_name": "Logistic Regression (baseline)",
+      "status": "Production",
+      "macro_f1": 0.8371,
+      "top5_recall": 1.0,
+      "accuracy": 0.8197,
+      "best_params": {
+        "C": 5.0
+      },
+      "trained_at": "2026-12-02 17:23:20",
+      "data_source": "jobs.csv",
+      "synthetic": false,
+      "mlflow_run_id": "caca0512964842419bba29f94f2a0c8d",
+      "mlflow_version": 1
+    }
+  ],
+  "updated_at": "2026-12-02 17:24:24",
+  "mlflow": {
+    "enabled": true,
+    "tracking_uri": "sqlite:///C:/Users/karth/OneDrive/Desktop/CareerCast_Milestone1_2_3_4_Final (1)/CareerCast_Milestone1_Updated1/CareerCast_Milestone1_Updated/mlruns/mlflow.db",
+    "versions": {
+      "logistic_regression": 1,
+      "random_forest": 2,
+      "xgboost": 3
+    }
+  },
+  "min_macro_f1": 0.78,
+  "production": {
+    "version": 3,
+    "model": "logistic_regression",
+    "display_name": "Logistic Regression (baseline)",
+    "status": "Production",
+    "macro_f1": 0.8371,
+    "top5_recall": 1.0,
+    "accuracy": 0.8197,
+    "best_params": {
+      "C": 5.0
+    },
+    "trained_at": "2026-12-02 17:23:20",
+    "data_source": "jobs.csv",
+    "synthetic": false,
+    "mlflow_run_id": "caca0512964842419bba29f94f2a0c8d",
+    "mlflow_version": 1
+  }
+}

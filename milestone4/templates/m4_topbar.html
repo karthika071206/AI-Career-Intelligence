@@ -1,0 +1,7 @@
+<div class="m4-topbar">
+  <div class="m4-crumb"><small>Career workspace</small><b>{{ page_title }}</b></div>
+  <div class="m4-user">
+    <a class="m4-avatar" href="{{ url_for('m4.settings') }}" title="Account settings">{% if acct.avatar_file %}<img src="{{ url_for('m4.avatar', v=avatar_v) }}" alt="">{% else %}{{ initial }}{% endif %}</a>
+    <span>{{ acct.email }}</span>
+  </div>
+</div>

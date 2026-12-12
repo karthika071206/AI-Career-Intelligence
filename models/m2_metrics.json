@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-10-31 16:25:05",
+  "trained_at": "2026-12-02 17:23:20",
   "data_source": "jobs.csv",
   "synthetic": false,
   "rows": 915,
@@ -8,56 +8,56 @@
   "careers": 15,
   "embedding_backend": "lsa",
   "sbert_installed": false,
-  "xgboost_installed": false,
+  "xgboost_installed": true,
   "cv_folds": 3,
   "models": [
     {
       "name": "logistic_regression",
       "display_name": "Logistic Regression (baseline)",
-      "cv_macro_f1": 0.8203,
+      "cv_macro_f1": 0.8233,
       "best_params": {
         "C": 5.0
       },
-      "accuracy": 0.8087,
-      "macro_precision": 0.8192,
-      "macro_recall": 0.8372,
-      "macro_f1": 0.8243,
-      "top1": 0.8087,
+      "accuracy": 0.8197,
+      "macro_precision": 0.8328,
+      "macro_recall": 0.852,
+      "macro_f1": 0.8371,
+      "top1": 0.8197,
       "top3_recall": 0.9891,
       "top5_recall": 1.0
     },
     {
       "name": "random_forest",
       "display_name": "Random Forest",
-      "cv_macro_f1": 0.7823,
+      "cv_macro_f1": 0.7822,
       "best_params": {
         "max_depth": null,
-        "n_estimators": 100
+        "n_estimators": 200
       },
-      "accuracy": 0.8251,
-      "macro_precision": 0.7851,
-      "macro_recall": 0.814,
-      "macro_f1": 0.7932,
-      "top1": 0.8197,
+      "accuracy": 0.8306,
+      "macro_precision": 0.8517,
+      "macro_recall": 0.8278,
+      "macro_f1": 0.812,
+      "top1": 0.8306,
       "top3_recall": 0.9672,
-      "top5_recall": 1.0
+      "top5_recall": 0.9945
     },
     {
       "name": "xgboost",
-      "display_name": "Gradient Boosting (XGBoost fallback)",
-      "cv_macro_f1": 0.7826,
+      "display_name": "XGBoost",
+      "cv_macro_f1": 0.7955,
       "best_params": {
-        "learning_rate": 0.1,
-        "max_depth": 4,
-        "max_iter": 80
+        "learning_rate": 0.2,
+        "max_depth": 6,
+        "n_estimators": 150
       },
-      "accuracy": 0.8251,
-      "macro_precision": 0.8359,
-      "macro_recall": 0.8254,
-      "macro_f1": 0.8266,
-      "top1": 0.8251,
+      "accuracy": 0.7978,
+      "macro_precision": 0.799,
+      "macro_recall": 0.7837,
+      "macro_f1": 0.7856,
+      "top1": 0.7978,
       "top3_recall": 0.9727,
-      "top5_recall": 0.9945
+      "top5_recall": 0.9891
     }
   ],
   "synonym_alignment": {
@@ -75,12 +75,12 @@
       "file": "career_transitions_sample.csv",
       "rows": 30,
       "top1_accuracy": 0.567,
-      "top5_recall": 0.867
+      "top5_recall": 0.967
     },
     "external_benchmark": null
   },
   "ensemble": {
-    "display_name": "Ensemble (Logistic Regression + Random Forest + Gradient Boosting (XGBoost fallback))",
+    "display_name": "Ensemble (Logistic Regression + Random Forest + XGBoost)",
     "members": [
       "logistic_regression",
       "random_forest",
@@ -88,19 +88,19 @@
     ],
     "test_split": {
       "accuracy": 0.8251,
-      "macro_precision": 0.8231,
-      "macro_recall": 0.8329,
-      "macro_f1": 0.8257,
+      "macro_precision": 0.8276,
+      "macro_recall": 0.8286,
+      "macro_f1": 0.8219,
       "top1": 0.8251,
-      "top3_recall": 0.9891,
+      "top3_recall": 0.9781,
       "top5_recall": 1.0
     },
     "cross_validated": {
-      "accuracy": 0.835,
-      "macro_precision": 0.8353,
-      "macro_recall": 0.8261,
-      "macro_f1": 0.8284,
-      "top1": 0.835,
+      "accuracy": 0.8339,
+      "macro_precision": 0.8281,
+      "macro_recall": 0.8266,
+      "macro_f1": 0.825,
+      "top1": 0.8339,
       "top3_recall": 0.9923,
       "top5_recall": 0.9989,
       "folds": 5
@@ -116,5 +116,5 @@
     "top5_recall": true,
     "synonym_alignment": true
   },
-  "seconds": 45.6
+  "seconds": 253.0
 }
