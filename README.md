@@ -1,181 +1,324 @@
-# 🛡️ RealHer — AI-Powered Deepfake Detection & Identity Protection Platform
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Made%20With-HTML%20%7C%20CSS%20%7C%20Node.js-blueviolet?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/AI-Gemini%20Vision-ff69b4?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Purpose-Women's%20Safety-purple?style=for-the-badge"/>
-</p>
+# 🧭 CareerCast
 
-<p align="center">
-  <strong>Protecting women from deepfake exploitation and digital identity misuse using AI-powered detection, evidence management, and legal support tools.</strong>
-</p>
+### AI Career Intelligence — turn your resume into a clear career direction
+
+*Analyze your resume · Get Top-K career matches · Close your skill gaps · Practice interviews · Get job alerts · Manage your account*
+
+<br>
+
+[![Status](https://img.shields.io/badge/STATUS-LIVE%20DEMO-2dd4bf?style=for-the-badge&labelColor=1a1024)](https://careercast.onrender.com)
+[![Python](https://img.shields.io/badge/PYTHON-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=1a1024)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/FLASK-3.x-000000?style=for-the-badge&logo=flask&logoColor=white&labelColor=1a1024)](https://flask.palletsprojects.com/)
+[![scikit-learn](https://img.shields.io/badge/SCIKIT--LEARN-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white&labelColor=1a1024)](https://scikit-learn.org/)
+[![XGBoost](https://img.shields.io/badge/XGBOOST-ENSEMBLE-189AB4?style=for-the-badge&labelColor=1a1024)](https://xgboost.ai/)
+[![Docker](https://img.shields.io/badge/DOCKER-READY-2496ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=1a1024)](#-option-b--docker)
+[![CI](https://img.shields.io/github/actions/workflow/status/karthika071206/AI-Career-Intelligence/ci.yml?style=for-the-badge&label=CI&labelColor=1a1024)](https://github.com/karthika071206/AI-Career-Intelligence/actions)
+
+<br>
+
+[![🚀 LIVE DEMO](https://img.shields.io/badge/🚀_LIVE_DEMO-CAREERCAST-6d5dfc?style=for-the-badge&labelColor=1a1024)](https://careercast.onrender.com)
+[![▶ RUN LOCALLY](https://img.shields.io/badge/▶_RUN_LOCALLY-ONE_CLICK-2dd4bf?style=for-the-badge&labelColor=1a1024)](#-quick-start--one-click)
+[![GITHUB](https://img.shields.io/badge/GITHUB-KARTHIKA071206-000000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/karthika071206)
+
+<br>
+
+<img src="assets/screenshots/02-dashboard.png" alt="CareerCast dashboard" width="900">
+
+</div>
 
 ---
 
-## 🌟 Overview
+## 📌 About
 
-**RealHer** is a full-stack web application designed to detect deepfake images, protect digital identities, and provide emotional and legal support to women who may be victims of AI-generated image manipulation.
+**CareerCast** is an AI-powered career guidance platform. Upload your resume and it extracts your skills, ranks the careers that fit you best, shows exactly which skills you are missing, builds a course path to close the gap, lets you practice interviews for your target role, and alerts you when matching jobs appear. A settings area lets you manage your profile and account security, and a help page gets you support.
 
-> Built for hackathons · Designed for real-world impact · Powered by Google Gemini Vision AI
+It is built in four milestones plus a notifications module, and **every part runs from one command**:
+
+```
+Resume  →  Skills  →  Top-K Careers  →  Skill Gap  →  Learning Path  →  Interview Practice  →  Job Alerts  →  Settings & Support
+```
 
 ---
 
 ## ✨ Features
 
 | Feature | Description |
-|--------|-------------|
-| 🧠 **AI Deepfake Detection** | Upload any image — Gemini Vision AI analyzes and returns Real vs Fake verdict with confidence score |
-| 🪪 **Digital Identity Certificate** | Capture and register your face to generate a tamper-proof digital identity certificate |
-| 📁 **Evidence Vault** | Securely store uploaded images, detection reports, and certificates for legal use |
-| ⚠️ **Risk-Based Guidance** | Low risk → safety tips; High risk → auto-generates complaint report and shares with authorities |
-| 🌐 **Multilingual Support** | Supports 7 languages including English, Telugu, Hindi, Tamil, and more |
-| 🎙️ **Voice Assistant** | Guided voice navigation for upload, analysis, and safety help |
-| 💬 **Emotional Support Chatbot (Aria)** | AI chatbot providing empathetic guidance and next steps for victims |
+| --- | --- |
+| 📄 **Resume Analyzer** | Upload a PDF/DOCX. Extracts technical & soft skills, certifications, education, job titles and spaCy named entities |
+| 🎯 **Top-K Career Recommendations** | Logistic Regression + Random Forest + XGBoost ensemble, blended with skill alignment, local demand and salary fit |
+| 🧩 **Skill Gap Report** | Missing skills per role, ranked by priority, with practice tasks, courses, time estimate, CSV & PDF export |
+| 🛤️ **Learning Path** | Staged courses (Beginner → Advanced + capstone). Completing a course adds the skill, unlocks the next step and raises your salary outlook |
+| 🎤 **Interview Practice** | 16 roles, Technical / HR / Aptitude / Coding / Mixed, 25–35 questions, timer, scoring 0–10 with feedback and model answers |
+| 🔔 **Job Alerts** | Background checks for openings that match your recommended careers (Adzuna, Remote OK, Arbeitnow) with an unread counter |
+| ⚙️ **Account & Security Settings** | Profile picture, profile details, email change, password change with strength meter, login session management (end one / all other devices) |
+| 💬 **Help & Support** | FAQ, guide cards, a rate-limited contact form and a list of your recent support requests |
+| 📊 **Model Dashboard** | Macro-F1 comparison of every model, Top-3 / Top-5 accuracy, cross-validation and best parameters |
+| 🔌 **REST API + Streamlit UI** | FastAPI service (`/predict`, `/recommend`, `/gap-report`) and a Streamlit review UI |
+| 🗂️ **MLflow Model Registry** | Models registered as `CareerCast_Recommender`, best one aliased `production` |
+| ✅ **CI Accuracy Gate** | GitHub Actions fails the build if macro F1 drops below 78% |
 
 ---
 
-## 🖼️ Screenshots
+## 📸 Screenshots
 
-> *(Add screenshots of your website here after deployment)*
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/01-login.png" alt="Login"><br><sub><b>Sign in</b> — clean, secure entry point</sub></td>
+    <td width="50%"><img src="assets/screenshots/02-dashboard.png" alt="Dashboard"><br><sub><b>Dashboard</b> — profile completion, skills and resume status</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/03-profile.png" alt="Profile"><br><sub><b>Professional profile</b> — education, interests and skills</sub></td>
+    <td width="50%"><img src="assets/screenshots/04-resume-analyzer.png" alt="Resume analyzer"><br><sub><b>Resume Analyzer</b> — skills, certifications, education and entities</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/05-top-k-recommendations.png" alt="Top-K recommendations"><br><sub><b>Top-K Recommendations</b> — location, experience and salary goals</sub></td>
+    <td width="50%"><img src="assets/screenshots/06-recommendation-details.png" alt="Recommendation details"><br><sub><b>Career detail</b> — skills you have vs skills to develop</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/07-learning-path.png" alt="Learning path"><br><sub><b>Learning Path</b> — staged courses and salary levels</sub></td>
+    <td width="50%"><img src="assets/screenshots/08-model-dashboard.png" alt="Model dashboard"><br><sub><b>Model Dashboard</b> — macro-F1 for every model</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/09-notifications.png" alt="Notifications"><br><sub><b>Job Alerts</b> — matches for your recommended careers</sub></td>
+    <td width="50%"><img src="assets/screenshots/10-interview-practice.png" alt="Interview practice"><br><sub><b>Interview Practice</b> — role, type and question count</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshots/11-skill-gap-report.png" alt="Skill gap report" width="50%"><br><sub><b>Skill Gap Report</b> — alignment, time to close the gap and readiness</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/12-settings-account.png" alt="Account settings"><br><sub><b>Account Settings</b> — profile picture, role, location and education</sub></td>
+    <td width="50%"><img src="assets/screenshots/13-help-support.png" alt="Help and support"><br><sub><b>Help & Support</b> — FAQ, guides and contact form</sub></td>
+  </tr>
+</table>
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 Quick Start — One Click
 
-**Frontend**
-- HTML5, CSS3, JavaScript
-- Pink & Purple gradient UI with Glassmorphism design
-- Responsive (Mobile + Desktop)
+No manual setup. The launcher creates a virtual environment, installs everything, downloads the spaCy model, creates your `.env` with a random secret key, trains the models (first run only) and opens the app in your browser.
 
-**Backend**
-- Node.js + Express.js
-- Multer (file upload handling)
+### 🅰️ Option A — Run on your computer
 
-**AI / Detection**
-- Google Gemini 1.5 Flash Vision API (Free tier — 1500 requests/day)
-- SHA-256 image fingerprinting for consistent results
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) installed
-- Free [Google Gemini API Key](https://aistudio.google.com/)
-
-### Installation
+**1️⃣ Get the code**
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/karthikayadala07/realher.git
-cd realher
-
-# 2. Install dependencies
-npm install
-
-# 3. Set your Gemini API key
-set GEMINI_API_KEY=your_gemini_api_key_here   # Windows
-export GEMINI_API_KEY=your_gemini_api_key_here # Mac/Linux
-
-# 4. Start the server
-node server.js
+git clone https://github.com/karthika071206/AI-Career-Intelligence.git
+cd AI-Career-Intelligence
 ```
 
-Then open your browser and go to: **http://localhost:3000**
+**2️⃣ Start it with one click**
 
----
+| Your system | What to do |
+| --- | --- |
+| 🪟 **Windows** | Double-click **`run.bat`** |
+| 🍎 **macOS / Linux / Git Bash** | Run `./run.sh` |
+| 🐍 **Any system** | Run `python start.py` |
 
-## 🔑 Getting a Free API Key
+**3️⃣ Use the app**
 
-1. Go to [aistudio.google.com](https://aistudio.google.com)
-2. Sign in with your Google account
-3. Click **"Get API Key"** → **"Create API Key"**
-4. Copy and paste it in Step 3 above
+Your browser opens at **http://127.0.0.1:5000**. Create an account and start with **Resume analyzer**.
 
-> Free tier: **1,500 requests/day** — perfect for demos and hackathons!
+> ⏱️ The **first run takes several minutes** (installing packages and training the models). Every run after that starts in seconds.
+> Requires **Python 3.10 or newer** ([download](https://www.python.org/downloads/); on Windows tick *"Add python.exe to PATH"*).
 
----
+Want the REST API and Streamlit UI too?
 
-## 📁 Project Structure
-
-```
-realher/
-├── public/
-│   └── index.html        # Main frontend UI
-├── server.js             # Express backend + Gemini AI integration
-├── package.json          # Node.js dependencies
-└── README.md
+```bash
+python start.py --all       # web app + API docs on :8000/docs + Streamlit on :8501
 ```
 
----
+**Want Settings and Help & Support (Milestone 4)?** Start the app with its own runner once the environment is set up:
 
-## 🎯 How It Works
-
-```
-User Uploads Image
-       ↓
-SHA-256 Fingerprint Generated (for consistent results)
-       ↓
-Gemini Vision AI Analyzes Image
-       ↓
-Returns: REAL ✅ or FAKE 🚨 + Confidence Score
-       ↓
-Evidence Stored → Certificate Generated → Guidance Provided
+```bash
+python run_milestone4.py            # everything above + Settings and Help & Support
+python run_milestone4.py --all      # plus the REST API and Streamlit UI
 ```
 
----
+Then open **Settings** and **Help & Support** in the sidebar (`/dashboard/settings`, `/dashboard/support`).
 
-## 🔐 Detection Thresholds
+### 🅱️ Option B — Docker
 
-| Score | Verdict |
-|-------|---------|
-| 0–29% fake | ✅ Likely Authentic |
-| 30–64% fake | ⚠️ Uncertain – Review Advised |
-| 65–100% fake | 🚨 Deepfake Detected |
+```bash
+docker compose up --build
+```
 
----
+Then open **http://localhost:5000**.
 
-## 🌍 Supported Languages
+### 🅲 Option C — Deploy your own live demo
 
-English · Telugu · Hindi · Tamil · Kannada · Malayalam · Bengali
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/karthika071206/AI-Career-Intelligence)
 
----
-
-## 💡 Use Cases
-
-- Verifying authenticity of images shared on social media
-- Generating legal evidence for cybercrime complaints
-- Protecting personal identity from AI misuse
-- Supporting deepfake victims with emotional and legal guidance
+Render reads [`render.yaml`](render.yaml), builds the [`Dockerfile`](Dockerfile) and gives you a public URL. Interview-code execution is switched **off** on the hosted version (`CAREERCAST_RUN_CODE=0`).
 
 ---
 
-## ⚠️ Disclaimer
+## ⚙️ Run Options
 
-RealHer uses **high-accuracy AI-based detection** — not 100% guaranteed. Always consult legal authorities for serious cases. This tool is designed to assist, not replace, professional legal or cybercrime investigation.
+| Command | What runs |
+| --- | --- |
+| `python start.py` | **Everything in the browser** (Milestones 1 + 2 + 3 + Notifications) |
+| `python start.py --all` | The above + REST API (`:8000/docs`) + Streamlit UI (`:8501`) |
+| `python start.py --no-browser` | Same, without opening a browser tab |
+| `python run_milestone4.py` | **Everything above + Milestone 4** (Settings, Help & Support) |
+| `python run_milestone4.py --all` | Milestone 4 + REST API + Streamlit UI |
+| `python app.py` | Milestone 1 only |
+| `python run_milestone2.py` | Milestones 1 + 2 |
+| `python run_milestone3.py` | Milestones 1 + 2 + 3 |
+| `python run_notifications.py` | Milestones 1 + 2 + 3 + Notifications |
+
+### 🔑 Optional settings (`.env`)
+
+| Variable | Purpose |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Turns on AI mode for Interview Practice (questions and answer scoring by Claude). Without it, the built-in offline engine is used |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | Real job postings for Job Alerts (free keys from developer.adzuna.com) |
+| `CAREERCAST_SUPPORT_EMAIL` | Address shown on the Help & Support page's **Email support** button |
+| `CAREERCAST_RUN_CODE=0` | Stops running submitted coding answers (recommended on public servers) |
+| `PORT` | Change the web port (default `5000`) |
 
 ---
 
-## 🤝 Contributing
+## 🏗️ Architecture
 
-Pull requests are welcome! For major changes, please open an issue first to discuss what you'd like to change.
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                     Flask web app  (:5000)                       │
+│  Milestone 1  Auth · Profile · Resume Analyzer · Skill Gap       │
+│  Milestone 2  Top-K Ranking · Learning Path · Model Dashboard    │
+│  Milestone 3  Interview Practice · Skill Gap Report · Registry   │
+│  Milestone 4  Account & Security Settings · Help & Support       │
+│  Notifications  Job alerts + background scheduler                │
+└───────┬──────────────────────┬──────────────────────┬────────────┘
+        │                      │                      │
+        ▼                      ▼                      ▼
+┌───────────────┐   ┌─────────────────────┐   ┌──────────────────┐
+│  SQLite       │   │  ML layer           │   │  Side services   │
+│  users        │   │  LogReg + RandomFor │   │  FastAPI  :8000  │
+│  profiles     │   │  + XGBoost ensemble │   │  Streamlit :8501 │
+│  alerts       │   │  Skill embeddings   │   │  MLflow registry │
+│  sessions     │   │                     │   │                  │
+│  support      │   │                     │   │                  │
+└───────────────┘   └─────────────────────┘   └──────────────────┘
+```
+
+| Module | Folder | Role |
+| --- | --- | --- |
+| Milestone 1 | `app.py`, `ml/`, `templates/` | Accounts, profile, resume parsing, baseline recommendations |
+| Milestone 2 | `milestone2/` | Training, ensemble, Top-K ranking, market data, learning path |
+| Milestone 3 | `milestone3/` | Interview practice, skill-gap report, REST API, registry, Streamlit |
+| Milestone 4 | `milestone4/` | Account and security settings, session management, help & support |
+| Notifications | `notifications/` | Job sources, matching, scheduler, alert center |
 
 ---
 
-## 👩‍💻 Author
+## 📈 Model Results
 
-**Karthika Yadala**  
-[GitHub](https://github.com/karthikayadala07)
+Measured on a held-out split (183 rows, 15 careers) from `data/jobs.csv` (915 usable rows).
+
+| Model | Macro F1 |
+| --- | :---: |
+| Logistic Regression (baseline) | 0.82 |
+| Random Forest | 0.79 |
+| Gradient Boosting / XGBoost | 0.83 |
+| **Ensemble (all combined)** | **0.83** |
+
+Top-5 accuracy is **1.00**. Exact numbers for your machine are on the **Model Dashboard** page.
 
 ---
 
-## 📄 License
+## ⚙️ Milestone 4: Settings and Help & Support
 
-This project is open source and available under the [MIT License](LICENSE).
+An additive module: no existing file was changed. Everything new lives in `milestone4/`, `run_milestone4.py` and `tests/test_milestone4.py`.
+
+**Account settings**
+- Profile picture upload (PNG/JPG/WEBP, up to 2 MB). The file content is checked, not just the extension, and pictures are served only to their owner.
+- Profile details (name, preferred role and location, education, mobile). These feed the same data as *My profile* and the Milestone 2 location, so recommendations and job alerts follow your changes.
+- Email change after confirming your current password. Duplicate emails are refused.
+
+**Security settings**
+- Change password with new + confirm fields, a live strength indicator and the same rule as registration (10+ characters, letters and numbers). Five wrong attempts lock the check for 15 minutes.
+- Login session management: see every signed-in device (browser, OS, IP, last active), end one, end all others, or log out everywhere. Changing the password signs out all other devices.
+
+**Help & Support**
+- FAQ accordion, guide cards, an email-support button, a contact form (5–3000 characters, max 5 requests per hour) and a list of your recent requests with status.
+
+New tables (created automatically, existing tables untouched): `m4_user_settings`, `m4_sessions`, `m4_support_requests`.
+
+Full details: [README_MILESTONE4.md](README_MILESTONE4.md)
 
 ---
 
-<p align="center">
-  Made with 💜 to protect women in the digital world
-</p>
+## 📁 Repository Structure
+
+```
+AI-Career-Intelligence/
+├── start.py                 # ⭐ one-click launcher
+├── run.bat / run.sh         # double-click / shell wrappers for start.py
+├── run_milestone4.py        # launcher including Milestone 4 (Settings, Support)
+├── Dockerfile · docker-compose.yml · render.yaml
+├── app.py                   # Milestone 1 Flask app
+├── ml/                      # Milestone 1 prediction code
+├── milestone2/              # training, ranking, learning path, market data
+├── milestone3/              # interview, skill gap, FastAPI, MLflow, Streamlit
+├── milestone4/              # settings, security sessions, help & support
+├── notifications/           # job alerts
+├── templates/ · static/     # UI
+├── models/                  # trained models + metrics
+├── data/                    # jobs.csv and benchmark samples
+├── tests/                   # automated tests for every milestone
+├── ci/ · .github/workflows/ # accuracy gate + GitHub Actions
+├── assets/screenshots/      # README images
+├── requirements-run.txt     # lean dependencies used by start.py / Docker
+└── requirements-milestone3.txt   # everything (API, Streamlit, MLflow, tests)
+```
+
+---
+
+## 🧪 Tests
+
+```bash
+pip install -r requirements-milestone3.txt
+python -m pytest tests -q                         # Milestone 2, 3, 4 and Notifications tests
+python -m pytest tests/test_milestone4.py -v      # Milestone 4 only
+python ci/accuracy_gate.py                        # the check GitHub Actions runs
+```
+
+---
+
+## 🔒 Security Notes
+
+- Set a strong `SECRET_KEY` (the launcher generates one for you). Never commit `.env`.
+- Interview **Coding** answers run in a separate time-limited process with blocked imports. That is a safeguard for a *local* practice tool, not a hardened sandbox. Keep `CAREERCAST_RUN_CODE=0` on any public server.
+- Passwords are stored as salted hashes. Account data lives in a local SQLite file that is not committed.
+- Uploaded profile pictures are stored locally in `user_uploads/` and are not committed.
+
+---
+
+## ⚠️ Honest Notes
+
+- Skill-gap requirements come from a curated checklist, not live job postings. Course hours and salary figures are **indicative estimates**.
+- Interview scores measure answer quality against key concepts. They do not predict hiring outcomes.
+- Live job sources need internet access. If a source changes its format, it simply returns nothing and the reason is shown on the page.
+- Suitability scores are ranking indicators, not probabilities of getting a job.
+- Support requests are stored in the database and shown to the user. Nothing is emailed automatically because no mail server is configured.
+- Milestone 4 covers Account and Security settings only. Notification, Privacy and Appearance tabs are not included.
+
+More detail: [Milestone 2](README_MILESTONE2.md) · [Milestone 3](README_MILESTONE3.md) · [Milestone 4](README_MILESTONE4.md) · [Notifications](README_NOTIFICATIONS.md)
+
+---
+
+## 👩‍💻 Developer
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Karthika Yadala | Designer & Developer | [@karthika071206](https://github.com/karthika071206) |
+
+<div align="center">
+
+🧭 **CareerCast** — © Karthika Yadala 2026
+
+Built with Flask, scikit-learn, XGBoost, spaCy, FastAPI, Streamlit & MLflow
+
+</div>
